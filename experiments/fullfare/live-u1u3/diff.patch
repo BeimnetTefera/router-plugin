@@ -1,0 +1,9 @@
+diff --git a/README.md b/README.md
+index 45a2cb9..6138c53 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,3 @@
+ # Ledger service
+ 
+-The service will recieve payment events and write them to the ledger.
++The service will receive payment events and write them to the ledger.

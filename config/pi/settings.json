@@ -1,0 +1,12 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "openrouter",
+  "defaultModel": "nvidia/nemotron-3.5-super-vl:free",
+  "defaultThinkingLevel": "medium",
+  "enabledModels": [
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "openrouter/nvidia/nemotron-3.5-super-vl:free",
+    "openrouter/nvidia/nemotron-3.5-lightning:free"
+  ],
+  "defaultProjectTrust": "always"
+}

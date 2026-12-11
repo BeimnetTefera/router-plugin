@@ -1,0 +1,41 @@
+{
+  "sessionId": "01a25b71-f50f-753e-9972-bd9ba4f006fe",
+  "taskId": "inject-d5-live",
+  "calls": 8,
+  "switches": 1,
+  "modelMix": {
+    "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+      "calls": 3,
+      "costUsd": 0.00484985
+    },
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "calls": 5,
+      "costUsd": 0.014193299999999999
+    }
+  },
+  "costUsd": 0.01904315,
+  "costIsProviderBilled": false,
+  "costSplitUsd": {
+    "cachedInput": 0.00153465,
+    "uncachedInput": 0.011843499999999998,
+    "output": 0.005664999999999999
+  },
+  "cacheHitRate": 0,
+  "tokens": {
+    "input": 23926,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 754
+  },
+  "estimatedPinnedCostUsd": 0.0186566,
+  "pinnedModel": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "shadow": {
+    "pricedAs": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": "openrouter/openai/gpt-6.1-terra",
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": "openrouter/anthropic/claude-sonnet-5.5"
+    },
+    "billedUsd": 0,
+    "assumedCacheHitRate": 0.7328847279110591
+  },
+  "outcome": "completed"
+}

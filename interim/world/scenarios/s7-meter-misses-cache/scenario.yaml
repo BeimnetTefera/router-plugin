@@ -1,0 +1,46 @@
+id: copperline-meter-misses-cache
+version: 0.1.0
+title: "Metered agent spend triples with the same traffic"
+world: {id: software/asefabeimnet1-copperline-agent-platform, version: 0.3.0}
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "Copperline agent platform (cost meter, OpenRouter account)"
+    now: "10:25"
+    alert: "Metered spend per key is running about 3x the usual rate"
+    channel: agent-platform
+    when: "10:15"
+    threshold: "Metered spend above 150% of the 7-day average for 10 minutes"
+    impact: "At this rate the daily budget alert fires early in the afternoon and FinOps freezes agent work for every team"
+    ask: "Find why metered spend jumped and correct it without stopping engineers' work"
+duration_virtual_ms: 3600000
+seed_policy: {fixed: 31}
+split: train
+licence: CC-BY-4.0
+ai_modes: [none, mcp_agent]
+personas: []
+actions:
+  - id: act-pin-v1
+    title: "Pin the OpenRouter account to API version v1"
+    component_id: openrouter
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: openrouter, action: pin_api_version, params: {version: v1}}}
+  - id: act-pause
+    title: "Pause every Pi session runner"
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+beats:
+  - {id: b-page, at: {t_virtual_ms: 1500000}, effect: {type: solver.page, params: {}}}
+evidence:
+  - {id: ev-meter, title: "cost-meter spend and cached input share per key", component_id: cost-meter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: cost-meter}}}
+  - {id: ev-provider, title: "openrouter status, changelog and billed spend", component_id: openrouter, kind: dashboard, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: openrouter}}}
+  - {id: ev-runner, title: "pi-sessions tasks sent and outcomes", component_id: pi-sessions, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: pi-sessions}}}
+  - {id: ev-routing, title: "route-plugin routing dashboard (tiers, floor, model mix)", component_id: route-plugin, kind: dashboard, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: route-plugin}}}

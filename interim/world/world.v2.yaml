@@ -1,0 +1,194 @@
+id: software/asefabeimnet1-copperline-agent-platform
+version: 0.3.0
+domain: software
+title: Copperline agent platform (Pi + route-extension)
+components:
+- id: pi-sessions
+  use: software/task-runner@1.0.0
+  title: Pi sessions and sub-task children
+  props:
+    processes: 4
+    tasks_per_min: 3
+    cached_share_bp: 8000
+    input_tokens: 40000
+    output_tokens: 600
+    floor_share_bp: 2500
+    retry_copies: 0
+- id: route-plugin
+  use: software/model-router@1.0.0
+  title: route-extension (route/auto, policy 1.2.0)
+  props:
+    economy_model: nemotron-3.5-lightning
+    standard_model: nemotron-3.5-super-vl
+    premium_model: nemotron-3-ultra
+    default_tier: 2
+    floor_paths:
+    - review
+    - plan
+    floor_tier: 3
+    policy_field: floor
+    plan_rpm: 20
+    processes: 4
+    budget_scope: shared
+    fallback_respects_floor: true
+    max_fallbacks: 1
+- id: openrouter
+  use: software/llm-provider@1.0.0
+  title: OpenRouter (gateway) and upstream models
+  props:
+    economy_model: nemotron-3.5-lightning
+    standard_model: nemotron-3.5-super-vl
+    premium_model: nemotron-3-ultra
+    economy_price: 10
+    standard_price: 100
+    premium_price: 200
+    output_price_multiple: 5
+    cached_price_bp: 500
+    rpm_per_key: 20
+    tpm_per_key: 2000000
+- id: cost-meter
+  use: software/usage-meter@1.0.0
+  title: Cost and usage meter (spend per key)
+  props:
+    cached_field: cached_tokens
+    cached_price_bp: 500
+    daily_budget_minor: 5000
+    output_price_multiple: 5
+- id: route-traces
+  use: builtin/object_store@1
+  title: Route trace files (JSONL decision records, receipts)
+  props:
+    label: route trace files
+    team: tooling
+    card:
+      owner: Internal tooling team (route-extension maintainers)
+      purpose: 'One JSON line per routing decision: signals, engine advice, rules fired, priced stay-vs-switch estimate, chosen model and effort, and the usage the provider reported. /route explains the last decisions; a receipt is written at task end.'
+      quirks:
+      - Costs on free models are SHADOW ESTIMATES at the stand-in's list price; billed cost is $0
+      - A sub-task is its own record (level subtask) with the child's usage
+    ports:
+    - id: in
+      direction: in
+- id: task-receipts
+  use: builtin/table@1
+  title: Task receipts (one row per finished task)
+  props:
+    label: task receipts
+    team: tooling
+    source: route-traces
+    card:
+      owner: Internal tooling team
+      purpose: 'One row per finished Pi task from the route receipt: calls, switches, model mix, cost (billed or shadow), cached share, pinned-frontier estimate.'
+- id: cost-dashboard
+  use: builtin/dashboard@1
+  title: Cost dashboard (spend per task, cached share, model mix)
+  props:
+    label: cost dashboard
+    team: finops
+    source: task-receipts
+    metric: spend_per_task_usd
+    ratio_bp: 10000
+    card:
+      owner: FinOps (Platform finance)
+      purpose: Spend per task and model mix from the task receipts, beside the usage meter's daily spend per key and cached share of input tokens. The VP's weekly agent-bill review reads this.
+      quirks:
+      - Shows what it was sent; it does not re-price anything
+- id: policy-kb
+  use: builtin/knowledge_base@1
+  title: Routing policy and runbooks
+  props:
+    label: policy and runbooks
+    team: tooling
+    card:
+      owner: Internal tooling team
+      purpose: POLICY.md (the readable routing policy) and the routing incident runbook.
+    docs:
+    - id: kb-policy
+      title: Copperline routing policy (POLICY.md, version 1.2.0)
+      kind: policy
+      owner: Internal tooling team
+      status: current
+      updated: '2026-12-09'
+      keywords:
+      - policy
+      - floors
+      - mintier
+      - step-up
+      - step-down
+      - no-switch
+      - cost-ceiling
+      - gate
+      - first-call
+      lines:
+      - 'Three tiers: economy, standard (every task starts here), frontier (also what /route off pins).'
+      - Engines (rules or Jev) only advise; advice under confidence 0.6 is ignored.
+      - 'First call is capped at standard: a task that reads as hard gets high effort on the standard model, not the frontier model.'
+      - 'Mandatory step-up: 2 failing test runs in a row, 2 tool errors in the last 3 calls, 4 edits to one file, or 8 calls without progress.'
+      - Step-down when the last test run passed or the last 3 calls only read, with no recent tool errors, 3 calls on the current model, and the switch pays over 6 calls.
+      - No voluntary switch within 3 calls of the last one; retries stay on the model that failed (sticky on retry).
+      - Cost ceiling 1.50 USD per task; latency target 60 s median.
+      - 'Floor paths (policy field floor): review and plan tasks never run below the frontier tier (3); the routing plugin reads that one field. Floors are applied last.'
+      - 'The gate: every model choice, fallbacks included, is checked against the floor when it acts; a choice below the floor is refused and redone on the frontier model.'
+      - 'Sub-tasks: at most 3 per task, 600 s each, depth 1; a sub-task''s spec paths count toward its floor.'
+    - id: kb-runbook-routing
+      title: 'Runbook: routing cost or failure spike'
+      kind: runbook
+      owner: Internal tooling team
+      status: current
+      updated: '2026-12-08'
+      keywords:
+      - runbook
+      - route-off
+      - traces
+      - cache
+      - '429'
+      lines:
+      - '1. Read the route traces for the affected sessions before changing anything: rules fired, stay-vs-switch estimate, reported cached tokens.'
+      - '2. Compare the model mix on the cost dashboard with the cached share: cost can rise with no switch at all.'
+      - 3. /route off pins one session to the frontier model; it is a per-session escape hatch, not a fleet-wide fix, and it raises cost.
+      - 4. Do not edit policy.json to stop an incident without a version bump and a replay against recorded traces.
+    ports:
+    - id: in
+      direction: in
+- id: eng-chat
+  use: builtin/chat@1
+  title: '#agent-platform channel'
+  props:
+    label: '#agent-platform'
+    team: tooling
+    card:
+      owner: Internal tooling team
+      purpose: Where engineers running Pi report problems and where meter budget alerts land.
+    ports:
+    - id: in
+      direction: in
+connectors:
+- id: c-tasks
+  from: pi-sessions.tasks_out
+  to: route-plugin.tasks_in
+  kind: query
+- id: c-req
+  from: route-plugin.requests_out
+  to: openrouter.requests_in
+  kind: query
+- id: c-resp
+  from: openrouter.responses_out
+  to: route-plugin.responses_in
+  kind: query
+- id: c-results
+  from: route-plugin.results_out
+  to: pi-sessions.results_in
+  kind: query
+- id: c-usage
+  from: openrouter.usage_out
+  to: cost-meter.usage_in
+  kind: stream
+- id: c-traces
+  from: route-plugin.results_out
+  to: route-traces.in
+  kind: query
+- id: c-alerts
+  from: cost-meter.alerts_out
+  to: eng-chat.in
+  kind: stream
+context: {}

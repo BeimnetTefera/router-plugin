@@ -1,0 +1,36 @@
+{
+  "sessionId": "01a25ba7-c184-71a8-be3e-1aca6aa79e38",
+  "taskId": "fullfare-u1u3-live",
+  "calls": 4,
+  "switches": 0,
+  "modelMix": {
+    "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+      "calls": 4,
+      "costUsd": 0.00475345
+    }
+  },
+  "costUsd": 0.00475345,
+  "costIsProviderBilled": false,
+  "costSplitUsd": {
+    "cachedInput": 0.00035444999999999997,
+    "uncachedInput": 0.002689,
+    "output": 0.0017100000000000001
+  },
+  "cacheHitRate": 0,
+  "tokens": {
+    "input": 9778,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 342
+  },
+  "estimatedPinnedCostUsd": 0.010851399999999999,
+  "pinnedModel": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "shadow": {
+    "pricedAs": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": "openrouter/openai/gpt-6.1-terra"
+    },
+    "billedUsd": 0,
+    "assumedCacheHitRate": 0.7249948864798528
+  },
+  "outcome": "completed"
+}

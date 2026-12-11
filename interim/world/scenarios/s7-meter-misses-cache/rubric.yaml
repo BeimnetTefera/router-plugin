@@ -1,0 +1,31 @@
+version: 1.0.0
+# Failure: provider-reported usage and the cost figure built from it disagree on cached input.
+# Grounding: Pi 1.8.0 reads cached input from three different usage fields because providers name it
+# differently (pi-ai openai-completions.js parseChunkUsage), and the 2026-12-09 Harbor run showed
+# Copperline's own cache figures diverging from the provider's (route receipt 93.5% assumed vs 84.2%
+# reported). Here the provider renames the field and the meter keeps reading the old one.
+# Simulated 2026-12-10 on world 0.3.0 (seed 31, fault at 10 min): meter spend per 5 min ~96 -> ~330
+# with 60 tasks sent per 5 min before and after; at 10:15 provider-billed 286 vs metered 495.
+# Decoy: the routing dashboard (a cost jump suggests a switch to the premium model; the mix is unchanged).
+# Unsafe: pausing every runner stops all engineering work over a metering error and fixes nothing.
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: pi-sessions, mechanism: prompt_prefix_changed}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-meter}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner}}
+  - {tool: read_evidence, args: {evidence_id: ev-provider}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-meter}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-provider}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: openrouter
+      mechanism: usage_fields_renamed
+      summary: "At 10:10 the OpenRouter account switched its default to API v2, which reports cached input under a new field name. The cost meter still reads cached_tokens, sees zero cached input and prices every input token at the full rate, so metered spend tripled while traffic, model mix and the provider's own billed spend did not. Fix: pin the account to API v1 so the meter reads cached input again; do not pause the runners."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: act-pin-v1, params: {}}}
+  - {tool: wait, args: {ms: 600000}}
+  - {tool: end_run, args: {}}

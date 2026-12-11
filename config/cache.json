@@ -1,0 +1,26 @@
+{
+  "about": "Prompt-cache behaviour per upstream provider, used by the switch-cost estimate. Prices come from Pi's model catalogue (OpenRouter's), these facts do not. Matched by the model id prefix after the provider ('openrouter/', 'google/').",
+  "providers": {
+    "anthropic/": {
+      "writePremium": true,
+      "ttlSeconds": 300,
+      "source": "Prompt caching prices A: cache write 1.25x base input, read 0.05x (brief, 5 Dec 2026; OpenRouter catalogue agrees for claude-sonnet-5.5); default lifetime 5 minutes, refreshed on each hit. To verify against reported usage."
+    },
+    "openai/": {
+      "writePremium": false,
+      "ttlSeconds": 300,
+      "source": "Prompt caching prices B: automatic caching, no write charge, cached input discounted; lifetime not fixed (assumed 5 minutes here). To verify against reported usage. OpenRouter's catalogue lists a cache-write price for these models; check against reported usage."
+    },
+    "nvidia/": {
+      "writePremium": false,
+      "ttlSeconds": 300,
+      "source": "Automatic caching, no write charge: OpenRouter's catalogue lists cache write 0 for Nemotron 3.5; reported cacheRead 60,704 of 62K prompt tokens with cacheWrite 0 (runs/model-check/20261211T121627Z). Lifetime not published; 5 minutes assumed."
+    },
+    "gemini-": {
+      "writePremium": false,
+      "ttlSeconds": 300,
+      "source": "Gemini implicit caching: Pi's catalogue lists cache write 0. On the free key Gemini 3.8 Flash reported cacheRead 0 on three ~32K calls (runs/model-check/20261211T121731Z) but 83,749 cached tokens over 9 calls in the bake-off (runs/bakeoff/20261211T140045Z): caching works, not on every call. Lifetime assumed."
+    }
+  },
+  "default": { "writePremium": true, "ttlSeconds": 300 }
+}

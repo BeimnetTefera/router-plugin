@@ -1,0 +1,1292 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a2658d-8b32-74bc-b65e-d6c4a2093a36",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-11T14:41:45.677Z",
+      "source": "user",
+      "message": "[Bug]: Connection to gemini-2.5-flash-image-preview failed\n\n\n### What happened?\n\nAfter I added the gemini-2.5-flash-image-preview model to the Vertex provider, a 400 error occurred when testing the connection\n\n<img width=\"3192\" height=\"1228\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/e62b98e7-604c-4abf-9e37-55a448d1e545\" />\n\n```\nlitellm.BadRequestError: VertexAIException BadRequestError - {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"The request is not supported by this model.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n\nstack trace: Traceback (most recent call last):\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\", line 1697, in async_completion\n    response = await client.post(\n               ^^^^^^^^^^^^^^^^^^\n        api_base, headers=headers, json=cast(dict, request_body)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )  # type: ignore\n    ^\n  File \"/usr/lib/python3.13/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 190, in async_wrapper\n    result = await func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 324, in post\n    raise e\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 280, in post\n    response.raise_for_status()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.13/site-packages/httpx/_models.py\", line 829, in raise_for_status\n    raise HTTPStatusErro\n\n```\n\nCan anyone tell me why this happens?\n\n\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0\n\n### Twitter / LinkedIn details\n\n_No response_\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0 \n\n### Twitter / LinkedIn details\n\n_No response_",
+      "extra": {
+        "pi_event_id": "249e13b2",
+        "pi_parent_id": "cc30c2fa"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-11T14:41:48.436Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "The user is reporting a bug with connecting to `gemini-2.5-flash-image-preview` model on Vertex AI provider. The error is:\n\n```\nlitellm.BadRequestError: VertexAIException BadRequestError - {\n  \"error\": {\n    \"message\": \"The request is not supported by this model.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n```\n\nThis suggests that the model `gemini-2.5-flash-image-preview` is not supported or there's some issue with how it's being configured on Vertex AI.\n\nLet me first explore the codebase to understand how Vertex AI models are configured, especially for Gemini models. I need to find where the model names are validated or where the Vertex provider settings are.\n\nLet me start by exploring the repository structure.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-11e77f1c-35f7-4580-9731-23ec79654afe",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -name \"*.py\" -path \"*/litellm*\" | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-11e77f1c-35f7-4580-9731-23ec79654afe",
+            "content": "/testbed/cookbook/litellm_proxy_server/mcp/mcp_with_litellm_proxy.py\n/testbed/cookbook/litellm_proxy_server/batch_api/bedrock/bedrock.py\n/testbed/cookbook/litellm_router/load_test_queuing.py\n/testbed/cookbook/litellm_router/load_test_proxy.py\n/testbed/cookbook/litellm_router/load_test_router.py\n/testbed/cookbook/litellm-ollama-docker-image/test.py\n/testbed/cookbook/litellm_router_load_test/test_loadtest_router_withs3_cache.py\n/testbed/cookbook/litellm_router_load_test/memory_usage/router_memory_usage.py\n/testbed/cookbook/litellm_router_load_test/memory_usage/router_endpoint.py\n/testbed/cookbook/litellm_router_load_test/memory_usage/router_memory_usage copy.py\n/testbed/cookbook/litellm_router_load_test/memory_usage/send_request.py\n/testbed/cookbook/litellm_router_load_test/test_loadtest_router.py\n/testbed/cookbook/litellm_router_load_test/test_loadtest_openai_client.py\n/testbed/enterprise/litellm_enterprise/types/enterprise_callbacks/send_emails.py\n/testbed/enterprise/litellm_enterprise/types/proxy/audit_logging_endpoints.py\n/testbed/enterprise/litellm_enterprise/types/proxy/proxy_server.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/callback_controls.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/generic_api_callback.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/secret_detection.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/llm_guard.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/llama_guard.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/example_logging_api.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/pagerduty/pagerduty.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/send_emails/base_email.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/send_emails/resend_email.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/send_emails/endpoints.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/send_emails/smtp_email.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/secrets_plugins/sendgrid_api_token.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/secrets_plugins/jfrog.py\n/testbed/enterprise/litellm_enterprise/enterprise_callbacks/secrets_plugins/beamer_api_token.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2325,
+        "completion_tokens": 209,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 164,
+          "pi_total_tokens": 2534
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6bc58af4",
+        "pi_parent_id": "249e13b2",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000105-GfCJmNcnPH1Efp2Eze3G",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-11T14:41:54.540Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me look for the vertex AI related files in the litellm package.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-557f0802-a6d4-4814-8d3c-1a25f82d13cc",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -name \"vertex_and_google_ai_studio_gemini.py\" 2>/dev/null"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-557f0802-a6d4-4814-8d3c-1a25f82d13cc",
+            "content": "/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3255,
+        "completion_tokens": 63,
+        "cached_tokens": 2112,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 3318
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f85b555b",
+        "pi_parent_id": "b7b77eec",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000113-ngZ864CvlvkGdTMTmwsM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-11T14:41:56.632Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Found the file. Let me read it to understand how models are handled, especially the gemini-2.5-flash-image-preview model.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-7c8c37d4-0a68-42ba-abdf-5bcb06bd4020",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"gemini-2.5-flash-image-preview\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-7c8c37d4-0a68-42ba-abdf-5bcb06bd4020",
+            "content": "(no output)\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3364,
+        "completion_tokens": 98,
+        "cached_tokens": 2112,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 29,
+          "pi_total_tokens": 3462
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9121c757",
+        "pi_parent_id": "67b5adb5",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000114-u1g72COeMJCqDFUw3dJ3",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-11T14:41:57.749Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "The model name isn't found in that file directly. Let me search more broadly for how models are listed or validated for Vertex AI.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-a07d8cbb-84e8-432e-b722-69ef63376927",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"2.5-flash\" /testbed/litellm/ 2>/dev/null | head -20"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-a07d8cbb-84e8-432e-b722-69ef63376927",
+            "content": "/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py:435:            if model and \"gemini-2.5-flash-lite\" in model.lower():\n/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py:439:            elif model and \"gemini-2.5-flash\" in model.lower():\n/testbed/litellm/model_prices_and_context_window_backup.json:6818:    \"deepinfra/google/gemini-2.5-flash\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9070:    \"gemini-2.5-flash\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9087:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9115:    \"gemini-2.5-flash-image-preview\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9134:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9163:    \"gemini-2.5-flash-lite\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9180:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9208:    \"gemini-2.5-flash-lite-preview-06-17\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9225:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9253:    \"gemini-2.5-flash-preview-04-17\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9270:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9297:    \"gemini-2.5-flash-preview-05-20\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:9314:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9446:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9491:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:9539:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n/testbed/litellm/model_prices_and_context_window_backup.json:10431:    \"gemini/gemini-2.5-flash\": {\n/testbed/litellm/model_prices_and_context_window_backup.json:10449:        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3488,
+        "completion_tokens": 79,
+        "cached_tokens": 2112,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 27,
+          "pi_total_tokens": 3567
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "bd0f4480",
+        "pi_parent_id": "33d7f36e",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000116-qVfKDlrXz5uo3v3axfTz",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-11T14:42:00.466Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me look at the vertex_and_google_ai_studio_gemini.py file around lines 435-439 to understand how models are handled.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-1026438d-3123-414c-931e-580852fb82bf",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py",
+            "offset": 420,
+            "limit": 60
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-1026438d-3123-414c-931e-580852fb82bf",
+            "content": "if \"response_schema\" in optional_params and isinstance(\n            optional_params[\"response_schema\"], dict\n        ):\n            optional_params[\"response_schema\"] = self._map_response_schema(\n                value=optional_params[\"response_schema\"]\n            )\n\n    @staticmethod\n    def _map_reasoning_effort_to_thinking_budget(\n        reasoning_effort: str,\n        model: Optional[str] = None,\n    ) -> GeminiThinkingConfig:\n        if reasoning_effort == \"minimal\":\n            # Use model-specific minimum thinking budget or fallback\n            # Check for exact matches first, then partial matches\n            if model and \"gemini-2.5-flash-lite\" in model.lower():\n                budget = DEFAULT_REASONING_EFFORT_MINIMAL_THINKING_BUDGET_GEMINI_2_5_FLASH_LITE\n            elif model and \"gemini-2.5-pro\" in model.lower():\n                budget = DEFAULT_REASONING_EFFORT_MINIMAL_THINKING_BUDGET_GEMINI_2_5_PRO\n            elif model and \"gemini-2.5-flash\" in model.lower():\n                budget = DEFAULT_REASONING_EFFORT_MINIMAL_THINKING_BUDGET_GEMINI_2_5_FLASH\n            else:\n                budget = DEFAULT_REASONING_EFFORT_MINIMAL_THINKING_BUDGET\n\n            return {\n                \"thinkingBudget\": budget,\n                \"includeThoughts\": True,\n            }\n        elif reasoning_effort == \"low\":\n            return {\n                \"thinkingBudget\": DEFAULT_REASONING_EFFORT_LOW_THINKING_BUDGET,\n                \"includeThoughts\": True,\n            }\n        elif reasoning_effort == \"medium\":\n            return {\n                \"thinkingBudget\": DEFAULT_REASONING_EFFORT_MEDIUM_THINKING_BUDGET,\n                \"includeThoughts\": True,\n            }\n        elif reasoning_effort == \"high\":\n            return {\n                \"thinkingBudget\": DEFAULT_REASONING_EFFORT_HIGH_THINKING_BUDGET,\n                \"includeThoughts\": True,\n            }\n        elif reasoning_effort == \"disable\":\n            return {\n                \"thinkingBudget\": DEFAULT_REASONING_EFFORT_DISABLE_THINKING_BUDGET,\n                \"includeThoughts\": False,\n            }\n        else:\n            raise ValueError(f\"Invalid reasoning effort: {reasoning_effort}\")\n\n    @staticmethod\n    def _is_thinking_budget_zero(thinking_budget: Optional[int]) -> bool:\n        return thinking_budget is not None and thinking_budget == 0\n\n    @staticmethod\n    def _map_thinking_param(\n        thinking_param: AnthropicThinkingParam,\n    ) -> GeminiThinkingConfig:\n        thinking_enabled = thinking_param.get(\"type\") == \"enabled\"\n\n[1763 more lines in file. Use offset=480 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 4481,
+        "completion_tokens": 112,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 35,
+          "pi_total_tokens": 4593
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "c6829eca",
+        "pi_parent_id": "b9278ceb",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000118-YxXg73VK05FJvDMJe2eU",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-11T14:42:01.487Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me search for how the model name is processed and where the error \"The request is not supported by this model.\" might come from.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6a120d33-c34a-4d47-bd3e-96a1b04c8953",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"not supported\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6a120d33-c34a-4d47-bd3e-96a1b04c8953",
+            "content": "510:                    \"`parallel_tool_calls=False` is not supported by Gemini when multiple tools are \"",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5244,
+        "completion_tokens": 89,
+        "cached_tokens": 4224,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 28,
+          "pi_total_tokens": 5333
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "055f976d",
+        "pi_parent_id": "6f30a5da",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000120-DeL17Nm2bK8cvRcaPFFr",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-11T14:42:02.546Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "That's not the right error. Let me search for where the model validation happens, or where the API request is constructed.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-3c04f735-1612-4541-acc9-ef7f9ac099fb",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"image\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-3c04f735-1612-4541-acc9-ef7f9ac099fb",
+            "content": "3:## Initial implementation - covers gemini + image gen calls\n496:            elif modality == \"image\":\n742:            \"IMAGE_SAFETY\": \"The token generation was stopped as the response was flagged for image safety reasons.\",\n803:                # Check if inline data is audio or image - if so, exclude from text content\n805:                if mime_type.startswith(\"audio/\") or mime_type.startswith(\"image/\"):\n839:    def _extract_image_response_from_parts(\n842:        \"\"\"Extract image response from parts if present\"\"\"\n843:        images: List[ImageURLListItem] = []\n848:                if mime_type.startswith(\"image/\"):\n851:                    images.append(\n853:                            image_url=ImageURLObject(url=data_uri, detail=\"auto\"),\n855:                            type=\"image_url\",\n858:        return images\n1186:        image_response: Optional[List[ImageURLListItem]],\n1203:                images=image_response,\n1274:        image_response: Optional[List[ImageURLListItem]] = None\n1314:                image_response = (\n1315:                    VertexGeminiConfig()._extract_image_response_from_parts(\n1331:                if image_response is not None:\n1332:                    # Handle image response - combine with text content into structured format\n1334:                        \"images\"\n1335:                    ] = image_response\n1373:                    image_response=image_response,",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5372,
+        "completion_tokens": 90,
+        "cached_tokens": 4224,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 25,
+          "pi_total_tokens": 5462
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "06e027de",
+        "pi_parent_id": "9a8661c8",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000121-u7t2imqBoBtNBnCSmKUM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-11T14:42:05.158Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me search for where the model name gets sent to the API or validated. The error \"The request is not supported by this model\" likely comes from the Gemini API itself, but LiteLLM might be sending something incompatible.\n\nLet me look at how the model is being processed before sending to the API.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c4a24ec0-4852-4ab9-b182-8af009924449",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"model\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -50"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c4a24ec0-4852-4ab9-b182-8af009924449",
+            "content": "158:    Reference: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference\n176:    - `frequency_penalty` (float): This parameter is used to penalize the model from repeating the same output. The default value is 0.0.\n178:    - `presence_penalty` (float): This parameter is used to penalize the model from generating the same output as the input. The default value is 0.0.\n218:    def get_supported_openai_params(self, model: str) -> List[str]:\n241:        if supports_reasoning(model):\n247:        self, model: str, tool_choice: Union[str, dict]\n256:            # only supported for anthropic + mistral models - https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html\n430:        model: Optional[str] = None,\n433:            # Use model-specific minimum thinking budget or fallback\n435:            if model and \"gemini-2.5-flash-lite\" in model.lower():\n437:            elif model and \"gemini-2.5-pro\" in model.lower():\n439:            elif model and \"gemini-2.5-flash\" in model.lower():\n544:                f\"Unsupported audio format for Gemini TTS models: {audio_format}. \"\n545:                f\"Gemini TTS models only support 'pcm16' format as they return audio data in L16 PCM format. \"\n563:        model: str,\n610:                    model=model, tool_choice=value  # type: ignore\n626:                        value, model\n688:    def get_model_for_vertex_ai_url(model: str) -> str:\n690:        Returns the model name to use in the request to Vertex AI\n693:        1. User passed `model=\"vertex_ai/gemini/ft-uuid\"`, we need to return `ft-uuid` for the request to Vertex AI\n694:        2. User passed `model=\"vertex_ai/gemini-2.0-flash-001\"`, we need to return `gemini-2.0-flash-001` for the request to Vertex AI\n697:            model (str): The model name to use in the request to Vertex AI\n700:            str: The model name to use in the request to Vertex AI\n702:        if VertexGeminiConfig._is_model_gemini_spec_model(model):\n703:            return VertexGeminiConfig._get_model_name_from_gemini_spec_model(model)\n704:        return model\n707:    def _is_model_gemini_spec_model(model: Optional[str]) -> bool:\n709:        Returns true if user is trying to call custom model in `/gemini` request/response format\n711:        if model is None:\n713:        if \"gemini/\" in model:\n718:    def _get_model_name_from_gemini_spec_model(model: str) -> str:\n720:        Returns the model name if model=\"vertex_ai/gemini/<unique_id>\"\n723:        - model = \"gemini/1234567890\"\n726:        if \"gemini/\" in model:\n727:            return model.split(\"/\")[-1]\n728:        return model\n971:        model_response: ModelResponse,\n975:        model_response.choices[0].finish_reason = \"content_filter\"\n990:        model_response.choices = [choice]\n1003:        setattr(model_response, \"usage\", usage)\n1005:        return model_response\n1009:        model_response: ModelResponse,\n1013:        model_response.choices[0].finish_reason = \"content_filter\"\n1028:        model_response.choices = [choice]\n1041:        setattr(model_response, \"usage\", usage)\n1043:        return model_response\n1255:        model_response: Union[ModelResponse, \"ModelResponseStream\"],\n1365:            if isinstance(model_response, ModelResponseStream):\n1375:                model_response.choices.append(choice)\n1376:            elif isinstance(model_response, ModelResponse):",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5821,
+        "completion_tokens": 127,
+        "cached_tokens": 4224,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 62,
+          "pi_total_tokens": 5948
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2e9de6e1",
+        "pi_parent_id": "651e68f5",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000122-d3mGlBeSQmTZGEYZxK8T",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-11T14:42:07.358Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me look at the `_is_model_gemini_spec_model` and `_get_model_name_from_gemini_spec_model` functions more closely, and also look at where the model is actually sent to the API.\n\nThe error message \"The request is not supported by this model\" seems to come from the Gemini API itself. This could be because:\n1. The model `gemini-2.5-flash-image-preview` doesn't support certain features that are being sent\n2. The model name format is incorrect for Vertex AI\n\nLet me check the model mappings and see what the correct model name format should be for Vertex AI.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6167ec6d-bfc1-41bc-b4f6-8f2798debfa1",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"gemini-2.5-flash-image-preview\" /testbed/litellm/model_prices_and_context_window_backup.json"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6167ec6d-bfc1-41bc-b4f6-8f2798debfa1",
+            "content": "9115:    \"gemini-2.5-flash-image-preview\": {\n10478:    \"gemini/gemini-2.5-flash-image-preview\": {",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6952,
+        "completion_tokens": 184,
+        "cached_tokens": 4224,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 129,
+          "pi_total_tokens": 7136
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a5a89daa",
+        "pi_parent_id": "200fd577",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000124-Xo1qC3eTBCE95TV7HcPh",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-11T14:42:08.453Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me check the model entry for gemini-2.5-flash-image-preview to understand its properties.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-200e6204-0e57-483f-80d5-1c99bd0b1ea3",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/litellm/model_prices_and_context_window_backup.json",
+            "offset": 9115,
+            "limit": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-200e6204-0e57-483f-80d5-1c99bd0b1ea3",
+            "content": "\"gemini-2.5-flash-image-preview\": {\n        \"cache_read_input_token_cost\": 7.5e-08,\n        \"input_cost_per_audio_token\": 1e-06,\n        \"input_cost_per_token\": 3e-07,\n        \"litellm_provider\": \"vertex_ai-language-models\",\n        \"max_audio_length_hours\": 8.4,\n        \"max_audio_per_prompt\": 1,\n        \"max_images_per_prompt\": 3000,\n        \"max_input_tokens\": 1048576,\n        \"max_output_tokens\": 65535,\n        \"max_pdf_size_mb\": 30,\n        \"max_tokens\": 65535,\n        \"max_video_length\": 1,\n        \"max_videos_per_prompt\": 10,\n        \"mode\": \"chat\",\n        \"output_cost_per_image\": 0.039,\n        \"output_cost_per_reasoning_token\": 3e-05,\n        \"output_cost_per_token\": 3e-05,\n        \"rpm\": 100000,\n        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n        \"supported_endpoints\": [\n            \"/v1/chat/completions\",\n            \"/v1/completions\",\n            \"/v1/batch\"\n        ],\n        \"supported_modalities\": [\n            \"text\",\n            \"image\",\n            \"audio\",\n            \"video\"\n\n[12196 more lines in file. Use offset=9145 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 7194,
+        "completion_tokens": 86,
+        "cached_tokens": 6336,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 22,
+          "pi_total_tokens": 7280
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e0469bc4",
+        "pi_parent_id": "980408e4",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000126-B6EmJtnNl99M7XZUPKdb",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-11T14:42:09.486Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me also check the entry with the `gemini/` prefix.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-ad6e13bb-fa77-44b8-8450-4ecf12d30ade",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/litellm/model_prices_and_context_window_backup.json",
+            "offset": 10478,
+            "limit": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-ad6e13bb-fa77-44b8-8450-4ecf12d30ade",
+            "content": "\"gemini/gemini-2.5-flash-image-preview\": {\n        \"cache_read_input_token_cost\": 7.5e-08,\n        \"input_cost_per_audio_token\": 1e-06,\n        \"input_cost_per_token\": 3e-07,\n        \"litellm_provider\": \"gemini\",\n        \"max_audio_length_hours\": 8.4,\n        \"max_audio_per_prompt\": 1,\n        \"max_images_per_prompt\": 3000,\n        \"max_input_tokens\": 1048576,\n        \"max_output_tokens\": 65535,\n        \"max_pdf_size_mb\": 30,\n        \"max_tokens\": 65535,\n        \"max_video_length\": 1,\n        \"max_videos_per_prompt\": 10,\n        \"mode\": \"chat\",\n        \"output_cost_per_image\": 0.039,\n        \"output_cost_per_reasoning_token\": 3e-05,\n        \"output_cost_per_token\": 3e-05,\n        \"rpm\": 100000,\n        \"source\": \"https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash-preview\",\n        \"supported_endpoints\": [\n            \"/v1/chat/completions\",\n            \"/v1/completions\",\n            \"/v1/batch\"\n        ],\n        \"supported_modalities\": [\n            \"text\",\n            \"image\",\n            \"audio\",\n            \"video\"\n\n[10833 more lines in file. Use offset=10508 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 7653,
+        "completion_tokens": 79,
+        "cached_tokens": 6336,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 14,
+          "pi_total_tokens": 7732
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4fe01917",
+        "pi_parent_id": "00b3d504",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000127-6JMUAeYP5IiV9ovfJKp7",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-11T14:42:14.897Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Now I need to understand the issue better. The user is using `gemini-2.5-flash-image-preview` with the Vertex provider. The error \"The request is not supported by this model\" suggests that either:\n\n1. The model name format is wrong for Vertex AI\n2. The model doesn't support certain features being sent\n\nLet me check how Vertex AI model names are mapped. Looking at the earlier grep results, there's a function `get_model_for_vertex_ai_url` that seems to handle model name mapping.\n\nLet me also check if there's a specific list of supported models for Vertex AI.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-698d41f5-c4d1-440e-9ae1-f70da7c16f9f",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"get_model_for_vertex_ai_url\\|_is_model_gemini_spec\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-698d41f5-c4d1-440e-9ae1-f70da7c16f9f",
+            "content": "688:    def get_model_for_vertex_ai_url(model: str) -> str:\n702:        if VertexGeminiConfig._is_model_gemini_spec_model(model):\n707:    def _is_model_gemini_spec_model(model: Optional[str]) -> bool:",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 8105,
+        "completion_tokens": 200,
+        "cached_tokens": 6336,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 126,
+          "pi_total_tokens": 8305
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "c9c770b1",
+        "pi_parent_id": "59ac0c56",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000129-1IjWg62HzSEEBzjUBChB",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-11T14:42:16.040Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me read the `get_model_for_vertex_ai_url` function to understand how model names are mapped for Vertex AI.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-a0174599-0d50-4d1f-a7ef-88c462d1fc7e",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py",
+            "offset": 688,
+            "limit": 50
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-a0174599-0d50-4d1f-a7ef-88c462d1fc7e",
+            "content": "def get_model_for_vertex_ai_url(model: str) -> str:\n        \"\"\"\n        Returns the model name to use in the request to Vertex AI\n\n        Handles 2 cases:\n        1. User passed `model=\"vertex_ai/gemini/ft-uuid\"`, we need to return `ft-uuid` for the request to Vertex AI\n        2. User passed `model=\"vertex_ai/gemini-2.0-flash-001\"`, we need to return `gemini-2.0-flash-001` for the request to Vertex AI\n\n        Args:\n            model (str): The model name to use in the request to Vertex AI\n\n        Returns:\n            str: The model name to use in the request to Vertex AI\n        \"\"\"\n        if VertexGeminiConfig._is_model_gemini_spec_model(model):\n            return VertexGeminiConfig._get_model_name_from_gemini_spec_model(model)\n        return model\n\n    @staticmethod\n    def _is_model_gemini_spec_model(model: Optional[str]) -> bool:\n        \"\"\"\n        Returns true if user is trying to call custom model in `/gemini` request/response format\n        \"\"\"\n        if model is None:\n            return False\n        if \"gemini/\" in model:\n            return True\n        return False\n\n    @staticmethod\n    def _get_model_name_from_gemini_spec_model(model: str) -> str:\n        \"\"\"\n        Returns the model name if model=\"vertex_ai/gemini/<unique_id>\"\n\n        Example:\n        - model = \"gemini/1234567890\"\n        - returns \"1234567890\"\n        \"\"\"\n        if \"gemini/\" in model:\n            return model.split(\"/\")[-1]\n        return model\n\n    def get_flagged_finish_reasons(self) -> Dict[str, str]:\n        \"\"\"\n        Return Dictionary of finish reasons which indicate response was flagged\n\n        and what it means\n        \"\"\"\n        return {\n            \"SAFETY\": \"The token generation was stopped as the response was flagged for safety reasons. NOTE: When streaming the Candidate.content will be empty if content filters blocked the output.\",\n\n[1505 more lines in file. Use offset=738 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 8383,
+        "completion_tokens": 102,
+        "cached_tokens": 6336,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 25,
+          "pi_total_tokens": 8485
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "227a11b0",
+        "pi_parent_id": "dbb52436",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000134-xItQNwhajGUovdTcEqF6",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-11T14:42:17.384Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Now I understand the model mapping. The issue might be that `gemini-2.5-flash-image-preview` is not a valid Vertex AI model name format. Let me check what model names are actually supported by Vertex AI.\n\nLet me search for how models are validated or listed for Vertex AI.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-d94c34e9-6e1c-43f5-859b-ed77d973e7cd",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"vertex_ai\" /testbed/litellm/llms/vertex_ai/ | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-d94c34e9-6e1c-43f5-859b-ed77d973e7cd",
+            "content": "/testbed/litellm/llms/vertex_ai/vertex_ai_non_gemini.py:12:from litellm.types.llms.vertex_ai import *\n/testbed/litellm/llms/vertex_ai/vertex_ai_non_gemini.py:108:            message=\"vertexai import failed please run `pip install google-cloud-aiplatform`. This is required for the 'vertex_ai/' route on LiteLLM\",\n/testbed/litellm/llms/vertex_ai/vertex_ai_non_gemini.py:482:            message=str(e), llm_provider=\"vertex_ai\", model=model\n/testbed/litellm/llms/vertex_ai/vertex_ai_non_gemini.py:778:        custom_llm_provider=\"vertex_ai\",\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:6:from litellm.llms.vertex_ai.vertex_llm_base import VertexBase\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:44:        vertex_credentials = self.get_vertex_ai_credentials(dict(litellm_params))\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:45:        vertex_project = self.get_vertex_ai_project(dict(litellm_params))\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:51:            custom_llm_provider=\"vertex_ai\",\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:69:        vertex_location = self.get_vertex_ai_location(litellm_params)\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:70:        vertex_project = self.get_vertex_ai_project(litellm_params)\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:98:        vertex_project = self.get_vertex_ai_project(litellm_params)\n/testbed/litellm/llms/vertex_ai/vector_stores/transformation.py:99:        vertex_location = self.get_vertex_ai_location(litellm_params)\n/testbed/litellm/llms/vertex_ai/files/transformation.py:16:from litellm.llms.vertex_ai.common_utils import (\n/testbed/litellm/llms/vertex_ai/files/transformation.py:19:from litellm.llms.vertex_ai.gemini.transformation import _transform_request_body\n/testbed/litellm/llms/vertex_ai/files/transformation.py:20:from litellm.llms.vertex_ai.gemini.vertex_and_google_ai_studio_gemini import (\n/testbed/litellm/llms/vertex_ai/files/transformation.py:31:from litellm.types.llms.vertex_ai import GcsBucketResponse\n/testbed/litellm/llms/vertex_ai/files/transformation.py:207:        from litellm.llms.vertex_ai.gemini.vertex_and_google_ai_studio_gemini import (\n/testbed/litellm/llms/vertex_ai/files/transformation.py:221:    def _transform_openai_jsonl_content_to_vertex_ai_jsonl_content(\n/testbed/litellm/llms/vertex_ai/files/transformation.py:240:                custom_llm_provider=\"vertex_ai\",\n/testbed/litellm/llms/vertex_ai/files/transformation.py:282:                self._transform_openai_jsonl_content_to_vertex_ai_jsonl_content(\n/testbed/litellm/llms/vertex_ai/files/transformation.py:342:    def transform_openai_file_content_to_vertex_ai_file_content(\n/testbed/litellm/llms/vertex_ai/files/transformation.py:359:            self._transform_openai_jsonl_content_to_vertex_ai_jsonl_content(\n/testbed/litellm/llms/vertex_ai/files/transformation.py:371:    def _transform_openai_jsonl_content_to_vertex_ai_jsonl_content(\n/testbed/litellm/llms/vertex_ai/files/transformation.py:390:                custom_llm_provider=\"vertex_ai\",\n/testbed/litellm/llms/vertex_ai/files/handler.py:13:from litellm.types.llms.vertex_ai import VERTEX_CREDENTIALS_TYPES\n/testbed/litellm/llms/vertex_ai/files/handler.py:17:vertex_ai_files_transformation = VertexAIJsonlFilesTransformation()\n/testbed/litellm/llms/vertex_ai/files/handler.py:54:        ) = vertex_ai_files_transformation.transform_openai_file_content_to_vertex_ai_file_content(\n/testbed/litellm/llms/vertex_ai/files/handler.py:64:        return vertex_ai_files_transformation.transform_gcs_bucket_response_to_openai_file_object(\n/testbed/litellm/llms/vertex_ai/fine_tuning/handler.py:11:from litellm.llms.vertex_ai.gemini.vertex_and_google_ai_studio_gemini import VertexLLM\n/testbed/litellm/llms/vertex_ai/fine_tuning/handler.py:14:from litellm.types.llms.vertex_ai import (",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 8988,
+        "completion_tokens": 113,
+        "cached_tokens": 8448,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 61,
+          "pi_total_tokens": 9101
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "55bec72b",
+        "pi_parent_id": "2dfb218d",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000135-yjuDntNq5L6oEXq7usag",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-11T14:42:19.953Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me check if there's a list of supported models or any model mapping specific to Vertex AI Gemini models. The error message \"The request is not supported by this model\" seems to be coming directly from the Gemini API, which means LiteLLM is sending a request with certain parameters that this model doesn't support.\n\nLooking at the error more carefully:\n- The model `gemini-2.5-flash-image-preview` is being used\n- The error says \"The request is not supported by this model.\"\n- This is a 400 INVALID_ARGUMENT error\n\nThis could be because:\n1. The model name format is incorrect for Vertex AI\n2. The model doesn't support image modality (but it's called \"image-preview\" so it should)\n3. Some other parameter is not supported\n\nLet me check the Vertex AI documentation or how other Gemini models are handled. Let me also look at how LiteLLM constructs the request body.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-a52bf4e3-dd81-4f53-b861-312528d83f6f",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"model\\|MODEL\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -60"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-a52bf4e3-dd81-4f53-b861-312528d83f6f",
+            "content": "158:    Reference: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference\n176:    - `frequency_penalty` (float): This parameter is used to penalize the model from repeating the same output. The default value is 0.0.\n178:    - `presence_penalty` (float): This parameter is used to penalize the model from generating the same output as the input. The default value is 0.0.\n218:    def get_supported_openai_params(self, model: str) -> List[str]:\n241:        if supports_reasoning(model):\n247:        self, model: str, tool_choice: Union[str, dict]\n256:            # only supported for anthropic + mistral models - https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html\n430:        model: Optional[str] = None,\n433:            # Use model-specific minimum thinking budget or fallback\n435:            if model and \"gemini-2.5-flash-lite\" in model.lower():\n437:            elif model and \"gemini-2.5-pro\" in model.lower():\n439:            elif model and \"gemini-2.5-flash\" in model.lower():\n544:                f\"Unsupported audio format for Gemini TTS models: {audio_format}. \"\n545:                f\"Gemini TTS models only support 'pcm16' format as they return audio data in L16 PCM format. \"\n563:        model: str,\n610:                    model=model, tool_choice=value  # type: ignore\n626:                        value, model\n688:    def get_model_for_vertex_ai_url(model: str) -> str:\n690:        Returns the model name to use in the request to Vertex AI\n693:        1. User passed `model=\"vertex_ai/gemini/ft-uuid\"`, we need to return `ft-uuid` for the request to Vertex AI\n694:        2. User passed `model=\"vertex_ai/gemini-2.0-flash-001\"`, we need to return `gemini-2.0-flash-001` for the request to Vertex AI\n697:            model (str): The model name to use in the request to Vertex AI\n700:            str: The model name to use in the request to Vertex AI\n702:        if VertexGeminiConfig._is_model_gemini_spec_model(model):\n703:            return VertexGeminiConfig._get_model_name_from_gemini_spec_model(model)\n704:        return model\n707:    def _is_model_gemini_spec_model(model: Optional[str]) -> bool:\n709:        Returns true if user is trying to call custom model in `/gemini` request/response format\n711:        if model is None:\n713:        if \"gemini/\" in model:\n718:    def _get_model_name_from_gemini_spec_model(model: str) -> str:\n720:        Returns the model name if model=\"vertex_ai/gemini/<unique_id>\"\n723:        - model = \"gemini/1234567890\"\n726:        if \"gemini/\" in model:\n727:            return model.split(\"/\")[-1]\n728:        return model\n971:        model_response: ModelResponse,\n975:        model_response.choices[0].finish_reason = \"content_filter\"\n990:        model_response.choices = [choice]\n1003:        setattr(model_response, \"usage\", usage)\n1005:        return model_response\n1009:        model_response: ModelResponse,\n1013:        model_response.choices[0].finish_reason = \"content_filter\"\n1028:        model_response.choices = [choice]\n1041:        setattr(model_response, \"usage\", usage)\n1043:        return model_response\n1255:        model_response: Union[ModelResponse, \"ModelResponseStream\"],\n1365:            if isinstance(model_response, ModelResponseStream):\n1375:                model_response.choices.append(choice)\n1376:            elif isinstance(model_response, ModelResponse):\n1386:                model_response.choices.append(choice)\n1397:        model: str,\n1399:        model_response: ModelResponse,\n1429:        return self._transform_google_generate_content_to_openai_model_response(\n1431:            model_response=model_response,\n1432:            model=model,\n1437:    def _transform_google_generate_content_to_openai_model_response(\n1440:        model_response: ModelResponse,\n1441:        model: str,\n1446:        Transforms a Google GenAI generate content response to an OpenAI model response.",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 10402,
+        "completion_tokens": 263,
+        "cached_tokens": 8448,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 195,
+          "pi_total_tokens": 10665
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "28c5a75b",
+        "pi_parent_id": "51b2ebba",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000136-xj5TuomBgbmPyUreFCj4",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 17,
+      "timestamp": "2026-12-11T14:42:22.947Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me check the model mapping more carefully. Looking at line 694-695, it says:\n- User passed `model=\"vertex_ai/gemini-2.0-flash-001\"`, we need to return `gemini-2.0-flash-001` for the request to Vertex AI\n\nSo the format for Vertex AI is `gemini-{version}-{name}`. The model `gemini-2.5-flash-image-preview` seems to follow this pattern but might not be a valid model on Vertex AI.\n\nLet me check what the actual Vertex AI model names look like. The standard Gemini models on Vertex AI are typically named like `gemini-1.0-pro-vision`, `gemini-1.5-flash-001`, etc.\n\nThe `gemini-2.5-flash-image-preview` might be a newer model that isn't fully supported yet, or the name format might be wrong.\n\nLet me also check if there's any model validation or if the model needs to be prefixed with `vertex_ai/`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-3803b7bc-9836-4aa5-bf12-49476dbc69b0",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"vertex_ai/\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -20"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-3803b7bc-9836-4aa5-bf12-49476dbc69b0",
+            "content": "110:        Common auth params across bedrock/vertex_ai/azure/watsonx\n658:        Common auth params across bedrock/vertex_ai/azure/watsonx\n693:        1. User passed `model=\"vertex_ai/gemini/ft-uuid\"`, we need to return `ft-uuid` for the request to Vertex AI\n694:        2. User passed `model=\"vertex_ai/gemini-2.0-flash-001\"`, we need to return `gemini-2.0-flash-001` for the request to Vertex AI\n720:        Returns the model name if model=\"vertex_ai/gemini/<unique_id>\"",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 11812,
+        "completion_tokens": 297,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 230,
+          "pi_total_tokens": 12109
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e0e4f842",
+        "pi_parent_id": "f9f2f3d3",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000139-DKN22nkAjWYy1fIJ2tpz",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 18,
+      "timestamp": "2026-12-11T14:42:26.286Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "I see. So the model format for Vertex AI should be like `gemini-2.0-flash-001` (without the `vertex_ai/` prefix based on the code). But the user is using `gemini-2.5-flash-image-preview`.\n\nLet me check if there's any special handling for the `gemini-2.5-flash-image-preview` model, or if this is a model that needs a different format.\n\nLooking at the error message again:\n```\n\"The request is not supported by this model.\"\n```\n\nThis is coming from the Gemini API itself. The model `gemini-2.5-flash-image-preview` might not support certain features that LiteLLM is sending, or the model name format might be incorrect.\n\nLet me check the Gemini API documentation or see if there's a way to find what model names are valid for Vertex AI.\n\nActually, looking at the model name `gemini-2.5-flash-image-preview`, this seems to follow the pattern `gemini-{version}-{variant}`. But for Vertex AI, the model names typically follow a different convention.\n\nLet me search for how the model name is actually used in the API request.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-9943fc28-a012-4b8c-a1ed-085dc24663dc",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"model_name\\|model\\]\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-9943fc28-a012-4b8c-a1ed-085dc24663dc",
+            "content": "703:            return VertexGeminiConfig._get_model_name_from_gemini_spec_model(model)\n718:    def _get_model_name_from_gemini_spec_model(model: str) -> str:",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12285,
+        "completion_tokens": 316,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 247,
+          "pi_total_tokens": 12601
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "75a65c7a",
+        "pi_parent_id": "f03b35f5",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000142-KSA09YcLxMXmRy6c7cOK",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 19,
+      "timestamp": "2026-12-11T14:42:27.605Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me search for where the model is actually sent in the request body or headers.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-e77c400e-f951-476f-b771-b38ce2f7b0ee",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"api_base\\|vertex\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-e77c400e-f951-476f-b771-b38ce2f7b0ee",
+            "content": "2:## httpx client for vertex ai calls\n58:from litellm.types.llms.vertex_ai import (\n89:from ..common_utils import VertexAIError, _build_vertex_schema\n90:from ..vertex_llm_base import VertexBase\n110:        Common auth params across bedrock/vertex_ai/azure/watsonx\n112:        return {\"project\": \"vertex_project\", \"region_name\": \"vertex_location\"}\n124:        Source: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#available-regions\n141:        Source: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#available-regions\n157:    Reference: https://cloud.google.com/vertex-ai/docs/generative-ai/chat/test-chat-prompts\n158:    Reference: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference\n329:                    _openai_function_object[\"parameters\"] = _build_vertex_schema(\n392:                    item = _build_vertex_schema(\n397:            old_schema = _build_vertex_schema(\n534:        from litellm.types.llms.vertex_ai import (\n643:        if litellm.vertex_ai_safety_settings is not None:\n644:            optional_params[\"safety_settings\"] = litellm.vertex_ai_safety_settings\n658:        Common auth params across bedrock/vertex_ai/azure/watsonx\n660:        return {\"project\": \"vertex_project\", \"region_name\": \"vertex_location\"}\n672:        Source: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#available-regions\n688:    def get_model_for_vertex_ai_url(model: str) -> str:\n693:        1. User passed `model=\"vertex_ai/gemini/ft-uuid\"`, we need to return `ft-uuid` for the request to Vertex AI\n694:        2. User passed `model=\"vertex_ai/gemini-2.0-flash-001\"`, we need to return `gemini-2.0-flash-001` for the request to Vertex AI\n720:        Returns the model name if model=\"vertex_ai/gemini/<unique_id>\"\n1156:        ):  # vertex ai\n1504:            setattr(model_response, \"vertex_ai_grounding_metadata\", grounding_metadata)\n1505:            model_response._hidden_params[\"vertex_ai_grounding_metadata\"] = (\n1510:                model_response, \"vertex_ai_url_context_metadata\", url_context_metadata\n1513:            model_response._hidden_params[\"vertex_ai_url_context_metadata\"] = (\n1517:            setattr(model_response, \"vertex_ai_safety_results\", safety_ratings)\n1518:            model_response._hidden_params[\"vertex_ai_safety_results\"] = (",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12662,
+        "completion_tokens": 85,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 17,
+          "pi_total_tokens": 12747
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d23d9310",
+        "pi_parent_id": "4322d781",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000145-lwFDLVAnzfuAtDja4lbv",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 20,
+      "timestamp": "2026-12-11T14:42:28.736Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me look at the async_completion function where the actual API call is made.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-10612240-5bf0-4076-8c9f-50c72f8a59b4",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"async_completion\\|completion\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -20"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-10612240-5bf0-4076-8c9f-50c72f8a59b4",
+            "content": "223:            \"max_completion_tokens\",\n512:                    \"`parallel_tool_calls=True`. If you want to drop this param, set `litellm.drop_params = True` or pass in `(.., drop_params=True)` in the requst - https://docs.litellm.ai/docs/completion/drop_params\"\n584:            elif param == \"max_tokens\" or param == \"max_completion_tokens\":\n972:        completion_response: GenerateContentResponseBody,\n977:        chat_completion_message: ChatCompletionResponseMessage = {\n985:            message=chat_completion_message,  # type: ignore\n994:            prompt_tokens=completion_response[\"usageMetadata\"].get(\n997:            completion_tokens=completion_response[\"usageMetadata\"].get(\n1000:            total_tokens=completion_response[\"usageMetadata\"].get(\"totalTokenCount\", 0),\n1010:        completion_response: GenerateContentResponseBody,\n1015:        _chat_completion_message = {\n1023:            message=_chat_completion_message,\n1032:            prompt_tokens=completion_response[\"usageMetadata\"].get(\n1035:            completion_tokens=completion_response[\"usageMetadata\"].get(\n1038:            total_tokens=completion_response[\"usageMetadata\"].get(\"totalTokenCount\", 0),\n1065:        completion_response: Union[\n1071:            completion_response is not None\n1072:            and \"usageMetadata\" not in completion_response\n1075:                f\"usageMetadata not found in completion_response. Got={completion_response}\"\n1084:        usage_metadata = completion_response[\"usageMetadata\"]",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13444,
+        "completion_tokens": 87,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 17,
+          "pi_total_tokens": 13531
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "cf72e7c9",
+        "pi_parent_id": "8fca5b2b",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000147-7j5751ZieMJVaO5G3QqY",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 21,
+      "timestamp": "2026-12-11T14:42:29.946Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me find the function that makes the actual API call to Vertex AI.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-0e713329-5219-4188-9452-227e5221f147",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"def \" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py | head -40"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-0e713329-5219-4188-9452-227e5221f147",
+            "content": "108:    def get_mapped_special_auth_params(self) -> dict:\n114:    def map_special_auth_params(self, non_default_params: dict, optional_params: dict):\n122:    def get_eu_regions(self) -> List[str]:\n139:    def get_us_regions(self) -> List[str]:\n196:    def __init__(\n215:    def get_config(cls):\n218:    def get_supported_openai_params(self, model: str) -> List[str]:\n246:    def map_tool_choice_values(\n271:    def _map_web_search_options(self, value: dict) -> Tools:\n279:    def _map_function(self, value: List[dict]) -> List[Tools]:  # noqa: PLR0915\n291:        def get_tool_value(tool: dict, tool_name: str) -> Optional[dict]:\n387:    def _map_response_schema(self, value: dict) -> dict:\n402:    def apply_response_schema_transformation(self, value: dict, optional_params: dict):\n428:    def _map_reasoning_effort_to_thinking_budget(\n472:    def _is_thinking_budget_zero(thinking_budget: Optional[int]) -> bool:\n476:    def _map_thinking_param(\n491:    def map_response_modalities(self, value: list) -> list:\n504:    def validate_parallel_tool_calls(self, value: bool, non_default_params: dict):\n517:    def _map_audio_params(self, value: dict) -> dict:\n559:    def map_openai_params(  # noqa: PLR0915\n656:    def get_mapped_special_auth_params(self) -> dict:\n662:    def map_special_auth_params(self, non_default_params: dict, optional_params: dict):\n670:    def get_eu_regions(self) -> List[str]:\n688:    def get_model_for_vertex_ai_url(model: str) -> str:\n707:    def _is_model_gemini_spec_model(model: Optional[str]) -> bool:\n718:    def _get_model_name_from_gemini_spec_model(model: str) -> str:\n730:    def get_flagged_finish_reasons(self) -> Dict[str, str]:\n746:    def get_finish_reason_mapping() -> Dict[str, OpenAIChatCompletionFinishReason]:\n767:    def translate_exception_str(self, exception_string: str):\n777:    def get_assistant_content_message(\n821:    def _extract_thinking_blocks_from_parts(\n839:    def _extract_image_response_from_parts(\n860:    def _extract_audio_response_from_parts(\n902:    def _transform_parts(\n937:    def _transform_logprobs(\n969:    def _handle_blocked_response(\n1007:    def _handle_content_policy_violation(\n1046:    def is_candidate_token_count_inclusive(usage_metadata: UsageMetadata) -> bool:\n1064:    def _calculate_usage(\n1145:    def _check_finish_reason(",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13923,
+        "completion_tokens": 80,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 15,
+          "pi_total_tokens": 14003
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2b50069e",
+        "pi_parent_id": "526de092",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000148-FdsH30O3BL3BDWxhyUrt",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 22,
+      "timestamp": "2026-12-11T14:42:31.144Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me search for where the API call is actually made - likely in the `llms` module or a different file.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c0a49fa9-df85-42d8-947c-a0efb4b0cbc1",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"async_completion\" /testbed/litellm/llms/vertex_ai/ | head -10"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c0a49fa9-df85-42d8-947c-a0efb4b0cbc1",
+            "content": "/testbed/litellm/llms/vertex_ai/vertex_ai_non_gemini.py:278:            return async_completion(**data)\n/testbed/litellm/llms/vertex_ai/vertex_ai_non_gemini.py:486:async def async_completion(  # noqa: PLR0915\n/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py:1765:    async def async_completion(\n/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py:1942:            return self.async_completion(",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 14751,
+        "completion_tokens": 77,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 25,
+          "pi_total_tokens": 14828
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "48dbb5ba",
+        "pi_parent_id": "cff14c9c",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000149-1FWAGE9qU5ukuwvTMoDP",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 23,
+      "timestamp": "2026-12-11T14:42:32.786Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me read the `async_completion` function starting at line 1765.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-42340ba5-762b-4583-adfa-7f761a3c0706",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py",
+            "offset": 1765,
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-42340ba5-762b-4583-adfa-7f761a3c0706",
+            "content": "async def async_completion(\n        self,\n        model: str,\n        messages: list,\n        model_response: ModelResponse,\n        print_verbose: Callable,\n        data: dict,\n        custom_llm_provider: Literal[\n            \"vertex_ai\", \"vertex_ai_beta\", \"gemini\"\n        ],  # if it's vertex_ai or gemini (google ai studio)\n        timeout: Optional[Union[float, httpx.Timeout]],\n        encoding,\n        logging_obj,\n        stream,\n        optional_params: dict,\n        litellm_params: dict,\n        logger_fn=None,\n        api_base: Optional[str] = None,\n        client: Optional[AsyncHTTPHandler] = None,\n        vertex_project: Optional[str] = None,\n        vertex_location: Optional[str] = None,\n        vertex_credentials: Optional[VERTEX_CREDENTIALS_TYPES] = None,\n        gemini_api_key: Optional[str] = None,\n        extra_headers: Optional[dict] = None,\n    ) -> Union[ModelResponse, CustomStreamWrapper]:\n        should_use_v1beta1_features = self.is_using_v1beta1_features(\n            optional_params=optional_params\n        )\n\n        _auth_header, vertex_project = await self._ensure_access_token_async(\n            credentials=vertex_credentials,\n            project_id=vertex_project,\n            custom_llm_provider=custom_llm_provider,\n        )\n\n        auth_header, api_base = self._get_token_and_url(\n            model=model,\n            gemini_api_key=gemini_api_key,\n            auth_header=_auth_header,\n            vertex_project=vertex_project,\n            vertex_location=vertex_location,\n            vertex_credentials=vertex_credentials,\n            stream=stream,\n            custom_llm_provider=custom_llm_provider,\n            api_base=api_base,\n            should_use_v1beta1_features=should_use_v1beta1_features,\n        )\n\n        headers = VertexGeminiConfig().validate_environment(\n            api_key=auth_header,\n            headers=extra_headers,\n            model=model,\n            messages=messages,\n            optional_params=optional_params,\n            litellm_params=litellm_params,\n        )\n\n        request_body = await async_transform_request_body(**data)  # type: ignore\n        _async_client_params = {}\n        if timeout:\n            _async_client_params[\"timeout\"] = timeout\n        if client is None or not isinstance(client, AsyncHTTPHandler):\n            client = get_async_httpx_client(\n                params=_async_client_params, llm_provider=litellm.LlmProviders.VERTEX_AI\n            )\n        else:\n            client = client  # type: ignore\n        ## LOGGING\n        logging_obj.pre_call(\n            input=messages,\n            api_key=\"\",\n            additional_args={\n                \"complete_input_dict\": request_body,\n                \"api_base\": api_base,\n                \"headers\": headers,\n            },\n        )\n\n        try:\n            response = await client.post(\n                api_base, headers=headers, json=cast(dict, request_body)\n            )  # type: ignore\n            response.raise_for_status()\n        except httpx.HTTPStatusError as err:\n            error_code = err.response.status_code\n            raise VertexAIError(\n                status_code=error_code,\n                message=err.response.text,\n                headers=err.response.headers,\n            )\n        except httpx.TimeoutException:\n            raise VertexAIError(\n                status_code=408,\n                message=\"Timeout error occurred.\",\n                headers=None,\n            )\n\n        return VertexGeminiConfig().transform_response(\n            model=model,\n            raw_response=response,\n\n[378 more lines in file. Use offset=1865 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15012,
+        "completion_tokens": 98,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 19,
+          "pi_total_tokens": 15110
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "72bde586",
+        "pi_parent_id": "f8437f35",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000150-XFjcjGBQMnmLjWR1ucSZ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 24,
+      "timestamp": "2026-12-11T14:42:34.103Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Now I see the flow. The `api_base` is obtained from `_get_token_and_url`. Let me look at that function to understand how the API base URL is constructed.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-e9f98ec1-126a-436c-ab91-e92c246a42eb",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"_get_token_and_url\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-e9f98ec1-126a-436c-ab91-e92c246a42eb",
+            "content": "1713:        auth_header, api_base = self._get_token_and_url(\n1800:        auth_header, api_base = self._get_token_and_url(\n1975:        auth_header, url = self._get_token_and_url(",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15907,
+        "completion_tokens": 99,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 36,
+          "pi_total_tokens": 16006
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "c69d58bb",
+        "pi_parent_id": "32f09b54",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000152-q5E3cRgXJMnoV2slCO2k",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 25,
+      "timestamp": "2026-12-11T14:42:35.153Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me find the `_get_token_and_url` function definition.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c9ac8288-d96c-4037-81f6-52b442962695",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"def _get_token_and_url\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c9ac8288-d96c-4037-81f6-52b442962695",
+            "content": "(no output)\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 16078,
+        "completion_tokens": 78,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 13,
+          "pi_total_tokens": 16156
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6de9968f",
+        "pi_parent_id": "022a5a69",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000153-G9kV5saDYuvk7bGwelUa",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 26,
+      "timestamp": "2026-12-11T14:42:36.422Z",
+      "source": "agent",
+      "model_name": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "message": "",
+      "reasoning_content": "Let me search more broadly.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-8c6f2fb6-8404-4230-9174-612d88a145cf",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"_get_token_and_url\" /testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-8c6f2fb6-8404-4230-9174-612d88a145cf",
+            "content": "1713:        auth_header, api_base = self._get_token_and_url(\n1800:        auth_header, api_base = self._get_token_and_url(\n1975:        auth_header, url = self._get_token_and_url(",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 16182,
+        "completion_tokens": 69,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 6,
+          "pi_total_tokens": 16251
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ce2e5d75",
+        "pi_parent_id": "338b8c64",
+        "provider": "openrouter",
+        "api": "openai-completions",
+        "response_id": "gen-1797000154-6xOmn8OWxohP8WMqIb7k",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 233083,
+    "total_completion_tokens": 3180,
+    "total_cached_tokens": 194304,
+    "total_steps": 26,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1583,
+      "pi_total_tokens": 236263
+    }
+  }
+}

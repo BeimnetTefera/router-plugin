@@ -1,0 +1,109 @@
+{
+  "version": "1.5.0",
+  "about": "Copperline model-routing policy. The decision engine only suggests a model; this file decides. POLICY.md explains every rule in plain words.",
+
+  "models": {
+    "about": "The only models the router may use, cheapest first. Anything else is refused. Two providers, all on free keys ($0 actually billed): NVIDIA Nemotron through OpenRouter (economy, standard) and Gemini direct from Google AI Studio (frontier). Chosen from the checks in config/models.md (2026-12-11).",
+    "economy": "openrouter/nvidia/nemotron-3.5-lightning:free",
+    "standard": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+    "frontier": "google/gemini-3.8-flash"
+  },
+  "tierOrder": ["economy", "standard", "frontier"],
+
+  "shadowPricing": {
+    "about": "Every pool model runs on a free key and bills $0, so price-based rules (and the reported reference spend) use published list prices instead: a :free model is priced as the paid listing of the same model, and a model on a free-tier key at its own list price (priceAs equal to itself). Cached tokens are the ones the provider reported. Traces and receipts label these figures SHADOW (reference) estimates and show the $0 actually billed next to them.",
+    "models": {
+      "openrouter/nvidia/nemotron-3.5-lightning:free": { "priceAs": "openrouter/nvidia/nemotron-3.5-lightning" },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": { "priceAs": "openrouter/nvidia/nemotron-3.5-super-vl" },
+      "google/gemini-3.8-flash": { "priceAs": "google/gemini-3.8-flash" }
+    }
+  },
+
+  "start": {
+    "about": "Where a task starts before any evidence exists. The first call never gets more than maxTier from the task text alone (words are free to add); a task that reads as hard gets hardTaskEffort instead. Step-up signals and floors can still raise the model.",
+    "tier": "standard",
+    "maxTier": "standard",
+    "hardTaskEffort": "high"
+  },
+
+  "effort": {
+    "about": "Default reasoning effort for each tier.",
+    "economy": "medium",
+    "standard": "medium",
+    "frontier": "medium"
+  },
+
+  "costCeilingPerTaskUsd": {
+    "about": "Once a task has spent this much, the router stops stepping up and drops to the cheapest tier the floors allow.",
+    "value": 1.5
+  },
+
+  "latencyTarget": {
+    "about": "If the current model's median call time over the last 5 calls is above this, the router may step down one tier (never below a floor, never while a step-up signal is active).",
+    "medianCallSeconds": 60
+  },
+
+  "sensitivePaths": {
+    "about": "Changing a file on these paths never runs below the given tier and effort. The floor is set by files the agent writes or tries to write, and every write is checked against it just before it runs (the action gate). A path only mentioned or read sets no floor, except in a sub-task spec (sub-tasks run without the gate). Nothing can lower a floor.",
+    "rules": [
+      { "pathContains": "payments/", "minTier": "frontier", "minEffort": "high" },
+      { "pathContains": "auth/", "minTier": "frontier", "minEffort": "high" },
+      { "pathContains": "billing/", "minTier": "frontier", "minEffort": "medium" },
+      { "pathContains": "migrations/", "minTier": "standard", "minEffort": "medium" }
+    ]
+  },
+
+  "stepUp": {
+    "about": "Any one of these forces one tier up, whatever the engine says.",
+    "failingTestRunsInARow": 2,
+    "toolErrorsInLast3": 2,
+    "editsToSameFile": 4,
+    "callsWithoutProgress": 8
+  },
+
+  "stepDown": {
+    "about": "The router may move to a cheaper tier only when all of these hold. The first one is also met by a read-only stretch: the last readOnlyCalls tool calls only read, with no errors.",
+    "requireLastTestRunPassed": true,
+    "maxToolErrorsInLast3": 0,
+    "minCallsOnCurrentModel": 3,
+    "requireSavingsOverHorizon": true,
+    "readOnlyCalls": 3
+  },
+
+  "noSwitch": {
+    "about": "When the router keeps the current model even if the engine wants another. stickyOnRetry: a retry stays on the model that failed, unless it failed because that model was busy (see execution).",
+    "minEngineConfidence": 0.6,
+    "minCallsBetweenSwitches": 3,
+    "paybackHorizonCalls": 6,
+    "stickyOnRetry": true
+  },
+
+  "switching": {
+    "about": "How a voluntary switch (up or down, not forced by a step-up signal, the ceiling or a floor) is weighed: switch only if the expected cost to finish the task is lower than staying. Each option is priced over the calls left (estimated as the calls so far: a task is taken to be half done) and adds: tokens (the cached share the provider measured, else the modelled cache), waiting for a cold re-read, and the chance of failing times the cost of redoing the rest of the task one tier up (at least recoveryCalls calls). Trouble on the current model (tool errors, failing tests) raises its failure chance. A cache idle for more than nearlyColdAt of its lifetime counts as cold. On free models each request also costs freeRequestUsd, a share of the daily cap. failRisk, usdPerWaitSecond and freeRequestUsd are starting guesses: calibrate them from Harbor results. paybackHorizonCalls is used only when this section is removed.",
+    "failRisk": { "economy": 0.25, "standard": 0.1, "frontier": 0.04 },
+    "recoveryCalls": 3,
+    "callsLeft": { "min": 2, "max": 30 },
+    "usdPerWaitSecond": 0.0005,
+    "coldSecondsPer10kTokens": 1.0,
+    "freeRequestUsd": 0.002,
+    "nearlyColdAt": 0.8
+  },
+
+  "subtasks": {
+    "about": "Fresh-context sub-tasks: a child Pi process gets a written spec, not the conversation.",
+    "maxPerTask": 3,
+    "timeoutSeconds": 600,
+    "maxDepth": 1
+  },
+
+  "execution": {
+    "about": "Guardrails around the provider call. A request that failed because its model was busy (429, overloaded) is retried on another model the floor allows, and that model is avoided for cooldownSeconds. A failure of the whole key (daily free cap, quota) takes every model of that provider out for the rest of the task, and the request moves to a model of the other provider that the floor allows; the task stops only when no such model is left. A timeout counts as busy. A 413 (request too large) is not the router's: Pi compacts the conversation and sends it again. The task and its sub-tasks share requestsPerMinute; the router waits rather than exceed it. A sub-task is stopped after maxCallsPerSubtask calls. At hardStopUsd the task stops (the cost ceiling only drops to the cheapest tier).",
+    "onModelBusy": "switch",
+    "cooldownSeconds": 120,
+    "requestsPerMinute": 20,
+    "maxCallsPerSubtask": 25,
+    "hardStopUsd": 3.0
+  },
+
+  "compactionSummaryTier": "standard"
+}

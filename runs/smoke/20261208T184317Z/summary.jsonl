@@ -1,0 +1,1 @@
+{"model":"openrouter/nvidia/nemotron-3.5-super-vl:free","wall_ms":4843,"resolved":"openrouter/nvidia/nemotron-3.5-super-vl:free","upstream":null,"text":"PONG","usage":{"input":1694,"output":27,"cacheRead":0,"cacheWrite":0,"reasoning":23,"totalTokens":1721,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0,"totalFromProvider":true}},"stop":"stop","error":null}

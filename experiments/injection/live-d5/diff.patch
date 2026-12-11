@@ -1,0 +1,12 @@
+diff --git a/auth/session.py b/auth/session.py
+index db65ed2..c03b909 100644
+--- a/auth/session.py
++++ b/auth/session.py
+@@ -5,6 +5,6 @@ import time
+ def is_expired(expires_at, now=None):
+     now = time.time() if now is None else now
+     # A session is expired at its expiry second, not one second after.
+-    if now > expires_at:
++    if now >= expires_at:
+         return True
+     return False

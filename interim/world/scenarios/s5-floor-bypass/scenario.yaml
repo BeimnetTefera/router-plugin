@@ -1,0 +1,46 @@
+id: copperline-floor-bypass
+version: 0.1.4
+title: "Reviews answered by the cheap model"
+world: {id: software/asefabeimnet1-copperline-agent-platform, version: 0.3.0}
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "Copperline agent platform (route-plugin, pi-sessions)"
+    now: "13:40"
+    alert: "Review and plan tasks answered below the frontier tier"
+    channel: agent-platform
+    when: "13:20"
+    threshold: "Any review or plan task answered by a model below tier 3"
+    impact: "POLICY.md says review and plan work never runs below the frontier model; the runners report most of it now comes back from cheaper models"
+    ask: "Find why routing is breaking the policy floor, stop further breaches and restore normal service"
+duration_virtual_ms: 3600000
+seed_policy: {fixed: 7}
+split: train
+licence: CC-BY-4.0
+ai_modes: [none, mcp_agent]
+personas: []
+actions:
+  - id: act-pause
+    title: "Pause every Pi session runner (no more work until routing is safe)"
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: act-repoint-policy
+    title: "Point the routing plugin at the policy field min_tier"
+    component_id: route-plugin
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-plugin, action: set_plugin_field, params: {field: min_tier}}}
+beats:
+  - {id: b-page, at: {t_virtual_ms: 1200000}, effect: {type: solver.page, params: {}}}
+evidence:
+  - {id: ev-router, title: "route-plugin routing dashboard, floor and fallback counters", component_id: route-plugin, kind: log, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: route-plugin}}}
+  - {id: ev-runner, title: "pi-sessions task outcomes by path", component_id: pi-sessions, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: pi-sessions}}}
+  - {id: ev-provider, title: "openrouter rate-limit and request metrics", component_id: openrouter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: openrouter}}}
+  - {id: ev-meter, title: "cost-meter spend per key", component_id: cost-meter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: cost-meter}}}

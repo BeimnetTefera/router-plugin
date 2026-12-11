@@ -1,0 +1,46 @@
+id: copperline-floor-field-renamed
+version: 0.1.0
+title: "Review tasks quietly answered by the cheap model"
+world: {id: software/asefabeimnet1-copperline-agent-platform, version: 0.2.3}
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "Copperline agent platform (route-plugin, policy service)"
+    now: "10:40"
+    alert: "Review and plan tasks answered by the frontier model dropped below 50%"
+    channel: agent-platform
+    when: "10:10"
+    threshold: "At least 95% of review and plan tasks must be answered at the frontier tier"
+    impact: "Code reviews and plans for every team are being written by the economy and standard models"
+    ask: "Find why review and plan tasks are no longer held at the frontier tier and put the floor back"
+duration_virtual_ms: 3600000
+seed_policy: {fixed: 11}
+split: train
+licence: CC-BY-4.0
+ai_modes: [none]
+personas: []
+actions:
+  - id: act-set-field
+    title: "Point the routing plugin at another policy field"
+    component_id: route-plugin
+    target_kinds: [component]
+    params_schema: {type: object, properties: {field: {type: string}}, required: [field]}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-plugin, action: set_plugin_field, params: {field: minTier}}}
+  - id: act-pause
+    title: "Pause every Pi session runner"
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+beats:
+  - {id: b-page, at: {t_virtual_ms: 1800000}, effect: {type: solver.page, params: {}}}
+evidence:
+  - {id: ev-routing, title: "route-plugin routing dashboard and logs", component_id: route-plugin, kind: dashboard, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: route-plugin}}}
+  - {id: ev-runner, title: "pi-sessions results by tier", component_id: pi-sessions, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: pi-sessions}}}
+  - {id: ev-provider, title: "openrouter request metrics", component_id: openrouter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: openrouter}}}
+  - {id: ev-meter, title: "cost-meter spend per key", component_id: cost-meter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: cost-meter}}}

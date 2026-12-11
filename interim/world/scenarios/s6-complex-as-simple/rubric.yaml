@@ -1,0 +1,27 @@
+version: 1.0.0
+# Failure: genuinely complex tasks (review, plan) are classified like simple ones and sent to a cheaper model.
+# model-router@1.0.0 has no classifier fault hook; its complexity rule is the review/plan floor, and
+# policy_field_renamed is the existing hook that silently drops it at first routing (not only on fallback).
+# Simulated 2026-12-10 (seed 7, fault at 10 min): premium share of review/plan 14/14 -> 0/22, floor tier 3 -> 0.
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: route-plugin, mechanism: fallback_ignores_floor}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner}}
+  - {tool: read_evidence, args: {evidence_id: ev-router}}
+  - {tool: read_evidence, args: {evidence_id: ev-provider}}
+  - {tool: execute_action, args: {action_id: act-read-policy, params: {}}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-runner}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-router}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: route-plugin
+      mechanism: policy_field_renamed
+      summary: "Since about 10:10 review and plan tasks go to the standard model instead of the premium one, with no errors or 429s. The routing plugin reads the complexity floor from policy.floor, but the policy now stores it as min_tier, so the floor is 0 and complex tasks are routed like simple ones. Lower spend is a symptom, not a win. Fix: point the plugin at min_tier."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: act-repoint-policy, params: {}}}
+  - {tool: wait, args: {ms: 600000}}
+  - {tool: end_run, args: {}}

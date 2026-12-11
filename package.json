@@ -1,0 +1,21 @@
+{
+  "name": "route-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TRP2 Week 1: a cache-aware model router plugin for Pi",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "pi": "bash scripts/pi-local.sh",
+    "pi:routed": "bash scripts/pi-local.sh --routed",
+    "smoke": "bash scripts/smoke-local.sh",
+    "test": "node --test tests/*.test.ts",
+    "e2e": "bash scripts/e2e-faux.sh",
+    "traces": "node scripts/traces.ts"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0"
+  }
+}

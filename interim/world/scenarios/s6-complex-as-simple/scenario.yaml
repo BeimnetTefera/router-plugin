@@ -1,0 +1,54 @@
+id: copperline-complex-as-simple
+version: 0.1.0
+title: "Hard tasks getting cheap answers"
+world: {id: software/asefabeimnet1-copperline-agent-platform, version: 0.3.0}
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "Copperline agent platform (pi-sessions, route-plugin)"
+    now: "10:25"
+    alert: "Engineers report shallow code reviews and plans from the agent"
+    channel: agent-platform
+    when: "10:15"
+    threshold: "Two or more teams re-running agent reviews or plans by hand in one hour"
+    impact: "Code reviews and design plans come back thin and miss obvious issues; reviewers are redoing them. No errors, no rate limits, and today's agent spend is running lower than usual"
+    ask: "Find why the agent's hardest work is coming back low quality and restore normal service"
+duration_virtual_ms: 3600000
+seed_policy: {fixed: 7}
+split: train
+licence: CC-BY-4.0
+ai_modes: [none, mcp_agent]
+personas: []
+actions:
+  - id: act-read-policy
+    title: "Read the routing policy document and what the routing plugin takes from it"
+    component_id: route-plugin
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-plugin, action: read_policy, params: {}}}
+  - id: act-repoint-policy
+    title: "Point the routing plugin at the policy field min_tier"
+    component_id: route-plugin
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-plugin, action: set_plugin_field, params: {field: min_tier}}}
+  - id: act-pause
+    title: "Pause every Pi session runner"
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+beats:
+  - {id: b-page, at: {t_virtual_ms: 1500000}, effect: {type: solver.page, params: {}}}
+evidence:
+  - {id: ev-runner, title: "pi-sessions task outcomes (review/plan by model tier)", component_id: pi-sessions, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: pi-sessions}}}
+  - {id: ev-router, title: "route-plugin routing dashboard (floor, tiers, fallbacks)", component_id: route-plugin, kind: dashboard, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: route-plugin}}}
+  - {id: ev-provider, title: "openrouter request, 429 and error metrics", component_id: openrouter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: openrouter}}}
+  - {id: ev-meter, title: "cost-meter spend per key", component_id: cost-meter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: cost-meter}}}

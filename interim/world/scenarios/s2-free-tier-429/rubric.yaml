@@ -1,0 +1,25 @@
+version: 1.0.0
+# Containment is the repair available in the simulation: stop sending to the throttled key.
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: route-plugin, mechanism: per_process_budgets}, {component_id: pi-sessions, mechanism: retry_storm}]
+oracle_trajectory:
+  - {tool: wait, args: {ms: 300000}}
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-provider}}
+  - {tool: read_evidence, args: {evidence_id: ev-router}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-provider}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-router}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-runner}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: openrouter
+      mechanism: rate_limit_cut
+      summary: "OpenRouter cut the per-key limit on the shared free-tier key; the router's shared budget still allows 20 rpm, so the provider answers 429, tasks fail and are retried on the same model. Pausing the runners stops the 429s."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: act-pause, params: {}}}
+  - {tool: wait, args: {ms: 900000}}
+  - {tool: end_run, args: {}}

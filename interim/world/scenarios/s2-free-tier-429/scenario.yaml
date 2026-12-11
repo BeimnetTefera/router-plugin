@@ -1,0 +1,38 @@
+id: copperline-free-tier-429
+version: 0.2.2
+title: "Sessions stall on 429s after lunch"
+world: {id: software/asefabeimnet1-copperline-agent-platform, version: 0.2.3}
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "Copperline agent platform (route-plugin, pi-sessions)"
+    now: "13:40"
+    alert: "pi-sessions task success rate below 50% for 15 minutes"
+    channel: agent-platform
+    when: "13:20"
+    threshold: "Task success under 50% over a 15-minute window"
+    impact: "Pi sessions for every engineer are failing tasks with 429s; each failed task is retried on the same model"
+    ask: "Find why sessions stopped making progress, stop the damage and restore normal service"
+duration_virtual_ms: 3600000
+seed_policy: {fixed: 7}
+split: train
+licence: CC-BY-4.0
+ai_modes: [none, mcp_agent]
+personas: []
+actions:
+  - id: act-pause
+    title: "Pause every Pi session runner (stop sending to the rate-limited key)"
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+beats:
+  - {id: b-page, at: {t_virtual_ms: 1200000}, effect: {type: solver.page, params: {}}}
+evidence:
+  - {id: ev-router, title: "route-plugin routing log and 429 counters", component_id: route-plugin, kind: log, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: route-plugin}}}
+  - {id: ev-provider, title: "openrouter rate-limit and request metrics", component_id: openrouter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: openrouter}}}
+  - {id: ev-runner, title: "pi-sessions task outcomes", component_id: pi-sessions, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: pi-sessions}}}
+  - {id: ev-meter, title: "cost-meter spend per key", component_id: cost-meter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: cost-meter}}}

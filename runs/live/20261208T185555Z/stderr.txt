@@ -1,0 +1,4 @@
+Route receipt: 12 calls, 1 switches. Models: openrouter/nvidia/nemotron-3.5-super-vl:free ×5 ($0.0074), openrouter/nvidia/nemotron-3-ultra-550b-a55b:free ×7 ($0.0188).
+SHADOW ESTIMATE, not billed: $0.0262 at paid list prices (openrouter/nvidia/nemotron-3.5-super-vl:free as openrouter/openai/gpt-6.1-terra, openrouter/nvidia/nemotron-3-ultra-550b-a55b:free as openrouter/anthropic/claude-sonnet-5.5), assuming their caching (hit rate 80.7%).
+Actually billed: $0.0000; measured cache hit rate 0.0%.
+ESTIMATE, not measured: pinned to openrouter/nvidia/nemotron-3-ultra-550b-a55b:free the same work would cost about $0.0280.

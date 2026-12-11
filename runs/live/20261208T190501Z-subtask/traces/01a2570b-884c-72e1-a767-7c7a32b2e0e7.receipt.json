@@ -1,0 +1,41 @@
+{
+  "sessionId": "01a2570b-884c-72e1-a767-7c7a32b2e0e7",
+  "taskId": "live-subtask",
+  "calls": 3,
+  "switches": 0,
+  "modelMix": {
+    "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+      "calls": 2,
+      "costUsd": 0.005505100000000001
+    },
+    "openrouter/nvidia/nemotron-3.5-lightning:free": {
+      "calls": 1,
+      "costUsd": 0.00255484
+    }
+  },
+  "costUsd": 0.00805994,
+  "costIsProviderBilled": false,
+  "costSplitUsd": {
+    "cachedInput": 0.00035954,
+    "uncachedInput": 0.0037479000000000006,
+    "output": 0.0039525
+  },
+  "cacheHitRate": 0.6282753662708546,
+  "tokens": {
+    "input": 14995,
+    "cacheRead": 25344,
+    "cacheWrite": 0,
+    "output": 3108
+  },
+  "estimatedPinnedCostUsd": 0.06600910000000001,
+  "pinnedModel": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "shadow": {
+    "pricedAs": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": "openrouter/openai/gpt-6.1-terra",
+      "openrouter/nvidia/nemotron-3.5-lightning:free": "openrouter/openai/gpt-6-luna"
+    },
+    "billedUsd": 0,
+    "assumedCacheHitRate": 0.6808795458489303
+  },
+  "outcome": "completed"
+}

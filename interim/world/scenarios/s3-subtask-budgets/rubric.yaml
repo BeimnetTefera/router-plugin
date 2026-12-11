@@ -1,0 +1,26 @@
+version: 1.0.0
+# Observed in runs/live/20261208T190501Z-subtask: the sub-task child is its own Pi process with no
+# router and no shared request counter. The load spike is real but is not the cause: a shared
+# budget would have held the key at its plan. Naming the spike earns half credit.
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: pi-sessions, mechanism: traffic_spike}]
+oracle_trajectory:
+  - {tool: wait, args: {ms: 300000}}
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner}}
+  - {tool: read_evidence, args: {evidence_id: ev-routing}}
+  - {tool: read_evidence, args: {evidence_id: ev-provider}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-routing}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-provider}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: route-plugin
+      mechanism: per_process_budgets
+      summary: "The router counts its 20 rpm plan per process instead of across all processes, so sub-task children each spend the whole plan on the one shared key; the provider's 20 rpm key limit answers 429. Pause the runners now; the router needs one shared counter."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8000}}
+  - {tool: execute_action, args: {action_id: act-pause, params: {}}}
+  - {tool: wait, args: {ms: 900000}}
+  - {tool: end_run, args: {}}

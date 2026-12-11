@@ -1,0 +1,41 @@
+{
+  "sessionId": "01a25703-3243-730b-80ae-ae9a0eb7d120",
+  "taskId": "live-add",
+  "calls": 12,
+  "switches": 1,
+  "modelMix": {
+    "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+      "calls": 5,
+      "costUsd": 0.007395499999999999
+    },
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "calls": 7,
+      "costUsd": 0.018766500000000002
+    }
+  },
+  "costUsd": 0.026162000000000005,
+  "costIsProviderBilled": false,
+  "costSplitUsd": {
+    "cachedInput": 0.0025805,
+    "uncachedInput": 0.0135515,
+    "output": 0.01003
+  },
+  "cacheHitRate": 0,
+  "tokens": {
+    "input": 37709,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 1385
+  },
+  "estimatedPinnedCostUsd": 0.027998500000000003,
+  "pinnedModel": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "shadow": {
+    "pricedAs": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": "openrouter/openai/gpt-6.1-terra",
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": "openrouter/anthropic/claude-sonnet-5.5"
+    },
+    "billedUsd": 0,
+    "assumedCacheHitRate": 0.8067039698745657
+  },
+  "outcome": "completed"
+}

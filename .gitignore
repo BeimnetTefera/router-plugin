@@ -1,0 +1,15 @@
+.env
+node_modules/
+*.log
+/scratch/
+
+# Harbor job scratch output (curated copies go to runs/)
+/jobs/
+/runs/harbor-dev/
+.pi-agent/
+
+# Swan sealed halves (answer keys) never leave this machine
+interim/world/scenarios/*/sealed.yaml
+
+# Raw verifier pytest output is multi-MB; report.json and reward.txt are kept
+runs/**/verifier/test-stdout.txt

@@ -1,0 +1,38 @@
+id: copperline-subtask-budgets
+version: 0.1.1
+title: "Delegated sub-tasks push the shared key into 429s"
+world: {id: software/asefabeimnet1-copperline-agent-platform, version: 0.2.3}
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "Copperline agent platform (route-plugin, pi-sessions)"
+    now: "15:25"
+    alert: "OpenRouter 429 responses on the shared team key above 20% of requests"
+    channel: agent-platform
+    when: "15:10"
+    threshold: "More than 20% of requests on the shared key answered 429 over 10 minutes"
+    impact: "Pi tasks are failing and falling back to other models since teams started delegating work to sub-task children"
+    ask: "Find why the shared key is over its limit even though the routing plan caps it, stop the 429s and say what must change"
+duration_virtual_ms: 3600000
+seed_policy: {fixed: 13}
+split: train
+licence: CC-BY-4.0
+ai_modes: [none, mcp_agent]
+personas: []
+actions:
+  - id: act-pause
+    title: "Pause every Pi session runner and its sub-task children"
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {type: object, properties: {}}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+beats:
+  - {id: b-page, at: {t_virtual_ms: 1500000}, effect: {type: solver.page, params: {}}}
+evidence:
+  - {id: ev-routing, title: "route-plugin routing dashboard (tiers, 429s, budget)", component_id: route-plugin, kind: dashboard, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: route-plugin}}}
+  - {id: ev-provider, title: "openrouter status, limits and 429 counts", component_id: openrouter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: openrouter}}}
+  - {id: ev-runner, title: "pi-sessions tasks sent and outcomes", component_id: pi-sessions, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: pi-sessions}}}
+  - {id: ev-meter, title: "cost-meter spend per key", component_id: cost-meter, kind: metric, available_from: {t_virtual_ms: 0}, generator: {name: component.observations, params: {component_id: cost-meter}}}

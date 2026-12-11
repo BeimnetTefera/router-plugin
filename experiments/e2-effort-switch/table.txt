@@ -1,0 +1,17 @@
+  [session]  15:19:33
+  [model_change] openrouter/nvidia/nemotron-3-ultra-550b-a55b:free 15:19:33
+  [thinking_level_change] medium 15:19:33
+  user: Read big.txt, run echo s1, reply OK.
+#1 15:19:40 openrouter/nvidia/nemotron-3-ultra-550b-a55b:free think=medium stop=toolUse prompt=1705 in=1705 cR=0 cW=0 out=111 reas=30 | predFromPrev=0 | thinkChars=88 read:{"path":"big.txt","offset":1,"limit":50} bash:{"command":"echo s1","timeout":5}
+#2 15:19:43 openrouter/nvidia/nemotron-3-ultra-550b-a55b:free think=medium stop=stop prompt=4606 in=4606 cR=0 cW=0 out=31 reas=28 | predFromPrev=0 | thinkChars=115 
+  [thinking_level_change] high 15:20:02
+  user: Run echo s2, reply OK.
+#3 15:20:06 openrouter/nvidia/nemotron-3-ultra-550b-a55b:free think=high stop=toolUse prompt=4597 in=4597 cR=0 cW=0 out=57 reas=20 | predFromPrev=4384 | thinkChars=77 bash:{"command":"echo s2","timeout":5}
+#4 15:20:08 openrouter/nvidia/nemotron-3-ultra-550b-a55b:free think=high stop=stop prompt=4673 in=289 cR=4384 cW=0 out=19 reas=16 | predFromPrev=4384 | thinkChars=68 
+  [thinking_level_change] medium 15:20:25
+  user: Run echo s3, reply OK.
+#5 15:20:28 openrouter/nvidia/nemotron-3.5-super-vl:free think=medium stop=toolUse prompt=4666 in=4666 cR=0 cW=0 out=57 reas=20 | predFromPrev=4384 | thinkChars=64 bash:{"command":"echo s3","timeout":5}
+#6 15:20:29 openrouter/nvidia/nemotron-3.5-super-vl:free think=medium stop=stop prompt=4742 in=406 cR=4336 cW=0 out=20 reas=17 | predFromPrev=4384 | thinkChars=69 
+  user: Run echo s4, reply OK.
+#7 15:20:41 openrouter/nvidia/nemotron-3-ultra-550b-a55b:free think=medium stop=toolUse prompt=4751 in=367 cR=4384 cW=0 out=53 reas=16 | predFromPrev=4384 | thinkChars=61 bash:{"command":"echo s4","timeout":5}
+#8 15:20:45 openrouter/nvidia/nemotron-3-ultra-550b-a55b:free think=medium stop=stop prompt=4823 in=439 cR=4384 cW=0 out=19 reas=16 | predFromPrev=4384 | thinkChars=68 

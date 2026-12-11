@@ -1,0 +1,20 @@
+# Pi, pinned, in a container. Pi has no permission prompts and extensions run
+# with full access, so it never runs on the host (TRP2 brief, "Rules and tools").
+# Based on Pi's own docs/containerization.md, with versions pinned.
+FROM node:24.18-bookworm-slim
+
+ARG PI_VERSION=1.8.0
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends bash ca-certificates git ripgrep jq \
+  && rm -rf /var/lib/apt/lists/*
+
+# --ignore-scripts: reviewed 1.8.0, it declares no install hooks; this keeps it that way.
+RUN npm install -g --ignore-scripts "@earendil-works/pi-coding-agent@${PI_VERSION}" \
+  && pi --version
+
+# Agent-directory settings: model pool and defaults (no credentials in the image).
+COPY config/pi/settings.json /root/.pi/agent/settings.json
+
+WORKDIR /workspace
+ENTRYPOINT ["pi"]
