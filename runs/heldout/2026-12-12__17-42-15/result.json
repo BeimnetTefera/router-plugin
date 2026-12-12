@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "f31a5425-ae62-47b9-8b61-c0025240b743",
+    "started_at": "2026-12-12T17:42:24.182336",
+    "updated_at": "2026-12-12T17:59:54.675642",
+    "finished_at": "2026-12-12T17:59:54.675642",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__google/gemini-3.8-flash__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "copier-org__copier-2646__TaHPhd5"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 879931,
+        "n_cache_tokens": 768942,
+        "n_output_tokens": 18212,
+        "cost_usd": 0.2092074
+    }
+}

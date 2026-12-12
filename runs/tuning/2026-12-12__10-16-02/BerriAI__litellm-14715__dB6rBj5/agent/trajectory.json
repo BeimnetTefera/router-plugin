@@ -1,0 +1,242 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26920-70cc-73f0-97d9-7adca3a04743",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "google/gemini-3.8-flash"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T07:21:04.868Z",
+      "source": "user",
+      "message": "[Bug]: Connection to gemini-2.5-flash-image-preview failed\n\n\n### What happened?\n\nAfter I added the gemini-2.5-flash-image-preview model to the Vertex provider, a 400 error occurred when testing the connection\n\n<img width=\"3192\" height=\"1228\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/e62b98e7-604c-4abf-9e37-55a448d1e545\" />\n\n```\nlitellm.BadRequestError: VertexAIException BadRequestError - {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"The request is not supported by this model.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n\nstack trace: Traceback (most recent call last):\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\", line 1697, in async_completion\n    response = await client.post(\n               ^^^^^^^^^^^^^^^^^^\n        api_base, headers=headers, json=cast(dict, request_body)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )  # type: ignore\n    ^\n  File \"/usr/lib/python3.13/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 190, in async_wrapper\n    result = await func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 324, in post\n    raise e\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 280, in post\n    response.raise_for_status()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.13/site-packages/httpx/_models.py\", line 829, in raise_for_status\n    raise HTTPStatusErro\n\n```\n\nCan anyone tell me why this happens?\n\n\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0\n\n### Twitter / LinkedIn details\n\n_No response_\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0 \n\n### Twitter / LinkedIn details\n\n_No response_",
+      "extra": {
+        "pi_event_id": "16b672c2",
+        "pi_parent_id": "ff07ce1a"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T07:21:40.874Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17109344175044463817",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "pwd && ls -la"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17109344175044463817",
+            "content": "/\ntotal 80\ndrwxr-xr-x   1 root root 4096 Dec 12 07:20 .\ndrwxr-xr-x   1 root root 4096 Dec 12 07:20 ..\n-rwxr-xr-x   1 root root    0 Dec 12 07:16 .dockerenv\n-rw-r--r--   1 root root  247 Feb 23  2026 .env\nlrwxrwxrwx   1 root root    7 Aug 12  2024 bin -> usr/bin\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 boot\ndrwxr-xr-x   5 root root  340 Dec 12 07:16 dev\ndrwxr-xr-x   1 root root 4096 Dec 12 07:16 etc\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 home\ndrwxr-xr-x   2 root root 4096 Dec 12 07:16 installed-agent\n-rw-rw-rw-   1 root root 1938 Feb 23  2026 issue.md\nlrwxrwxrwx   1 root root    7 Aug 12  2024 lib -> usr/lib\nlrwxrwxrwx   1 root root    9 Aug 12  2024 lib64 -> usr/lib64\ndrwxr-xr-x   1 root root 4096 Dec 12 07:16 logs\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 media\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 mnt\ndrwxr-xr-x   1 root root 4096 Feb 23  2026 opt\ndr-xr-xr-x 235 root root    0 Dec 12 07:16 proc\ndrwx------   1 root root 4096 Dec 12 07:21 root\ndrwxr-xr-x   1 root root 4096 Feb 23  2026 run\nlrwxrwxrwx   1 root root    8 Aug 12  2024 sbin -> usr/sbin\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 srv\ndr-xr-xr-x  13 root root    0 Dec 12 07:16 sys\ndrwxr-xr-x  19 root root 4096 Feb 23  2026 testbed\ndrwxrwxrwt   1 root root 4096 Dec 12 07:21 tmp\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 usr\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 var",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1994,
+        "completion_tokens": 53,
+        "cached_tokens": 0,
+        "cost_usd": 0.00169425,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 30,
+          "pi_total_tokens": 2047
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "7c066ea4",
+        "pi_parent_id": "16b672c2",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "4vUca4G3LPnaxs0P0J3dwAE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T07:21:42.629Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "1007e4ab",
+        "pi_parent_id": "1a12d668",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T07:22:12.282Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_16722354025494647059",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && git status",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_16722354025494647059",
+            "content": "Not currently on any branch.\nnothing to commit, working tree clean",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2780,
+        "completion_tokens": 42,
+        "cached_tokens": 0,
+        "cost_usd": 0.0022425,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 17,
+          "pi_total_tokens": 2822
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "89c94d99",
+        "pi_parent_id": "2751cc2b",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "CfYca4PNJdOD28oPz66UwAE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T07:23:16.491Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_7822122750573332540",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "cd /testbed && git log -n 5 --oneline"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_7822122750573332540",
+            "content": "80bd8e007f fix contributor PR linting failing  (#14710)\n9a6b1651d2 Merge pull request #14707 from ARajan1084/bedrock-guardrail-silent-failure-correction\n2249badd2f docs fix\n14b3cc2f95 Update test_bedrock_guardrails.py\n8139569975 docs fix",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2848,
+        "completion_tokens": 43,
+        "cached_tokens": 772,
+        "cost_usd": 0.00177615,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 11,
+          "pi_total_tokens": 2891
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "41abb1e7",
+        "pi_parent_id": "f7fa50f1",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "P_Yca9HbKJqikdUPm52D2Aw",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T07:23:17.022Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "bfa7424b",
+        "pi_parent_id": "4da95829",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 7622,
+    "total_completion_tokens": 138,
+    "total_cached_tokens": 772,
+    "total_cost_usd": 0.0057129,
+    "total_steps": 6,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 58,
+      "pi_total_tokens": 7760
+    }
+  }
+}

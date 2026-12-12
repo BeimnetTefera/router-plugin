@@ -20,6 +20,7 @@ import { rulesEngine } from "./core/engines/rules.ts";
 import { jevEngine } from "./core/engines/jev.ts";
 import { TraceWriter, buildReceipt, explain, receiptText, shadowCostUsd, type DecisionRecord, type ReportedUsage } from "./core/records.ts";
 import { writeTargets } from "./core/writes.ts";
+import { signForeignToolCalls } from "./core/gemini.ts";
 import { renderSpec, runChild, type SubtaskSpec } from "./subtask.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -230,6 +231,13 @@ export default function routeExtension(pi: ExtensionAPI) {
       pending = { rec, started: Date.now() };
       return { model: findModel(ctx, d.ref), thinkingLevel: d.effort };
     },
+  });
+
+  // After a switch between Gemini models, earlier tool calls go out without the thought signature Gemini 3
+  // requires (Pi drops another model's signatures): add Google's placeholder so the switch does not 400.
+  pi.on("before_provider_request", (event: any) => {
+    const { payload, fixed } = signForeignToolCalls(event.payload);
+    return fixed ? payload : undefined;
   });
 
   pi.on("message_end", async (event, ctx) => {

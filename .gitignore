@@ -13,3 +13,7 @@ interim/world/scenarios/*/sealed.yaml
 
 # Raw verifier pytest output is multi-MB; report.json and reward.txt are kept
 runs/**/verifier/test-stdout.txt
+__pycache__/
+*.pyc
+# ...but keep the held-out verifier output: RESULTS.md test counts come from it
+!runs/heldout/**/verifier/test-stdout.txt

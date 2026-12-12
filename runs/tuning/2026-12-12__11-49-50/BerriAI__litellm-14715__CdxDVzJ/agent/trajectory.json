@@ -1,0 +1,216 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26977-a47a-712f-a7f4-c1763abf27e1",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "route/auto"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T08:56:24.727Z",
+      "source": "user",
+      "message": "[Bug]: Connection to gemini-2.5-flash-image-preview failed\n\n\n### What happened?\n\nAfter I added the gemini-2.5-flash-image-preview model to the Vertex provider, a 400 error occurred when testing the connection\n\n<img width=\"3192\" height=\"1228\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/e62b98e7-604c-4abf-9e37-55a448d1e545\" />\n\n```\nlitellm.BadRequestError: VertexAIException BadRequestError - {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"The request is not supported by this model.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n\nstack trace: Traceback (most recent call last):\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\", line 1697, in async_completion\n    response = await client.post(\n               ^^^^^^^^^^^^^^^^^^\n        api_base, headers=headers, json=cast(dict, request_body)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )  # type: ignore\n    ^\n  File \"/usr/lib/python3.13/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 190, in async_wrapper\n    result = await func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 324, in post\n    raise e\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 280, in post\n    response.raise_for_status()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.13/site-packages/httpx/_models.py\", line 829, in raise_for_status\n    raise HTTPStatusErro\n\n```\n\nCan anyone tell me why this happens?\n\n\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0\n\n### Twitter / LinkedIn details\n\n_No response_\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0 \n\n### Twitter / LinkedIn details\n\n_No response_",
+      "extra": {
+        "pi_event_id": "ae4f1728",
+        "pi_parent_id": "57e24f11"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T08:56:27.124Z",
+      "source": "agent",
+      "model_name": "route/auto",
+      "message": "",
+      "reasoning_content": "**Investigating Vertex provider errors**\n\nI am currently analyzing the root cause behind the `400 BadRequestError` triggered by the `gemini-2.5-flash-image-preview` model through the Vertex provider in LiteLLM, specifically focusing on why the system rejects the request as unsupported.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1949691377964414571",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -F",
+            "timeout": 10
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1949691377964414571",
+            "content": "bin@\nboot/\ndev/\netc/\nhome/\ninstalled-agent/\nissue.md\nlib@\nlib64@\nlogs/\nmedia/\nmnt/\nopt/\nproc/\nroot/\nrun/\nsbin@\nsrv/\nsys/\ntestbed/\ntmp/\nusr/\nvar/",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2252,
+        "completion_tokens": 197,
+        "cached_tokens": 0,
+        "cost_usd": 0.0008585000000000001,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 176,
+          "pi_total_tokens": 2449
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ecc80a4a",
+        "pi_parent_id": "ae4f1728",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Ogwda77BLZG1kdUPiPLogQg",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T08:56:27.822Z",
+      "source": "agent",
+      "model_name": "route/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2982378396338397511",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -F testbed/",
+            "timeout": 10
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_2982378396338397511",
+            "content": "AGENTS.md\nCLAUDE.md\nCONTRIBUTING.md\nDockerfile\nGEMINI.md\nLICENSE\nMakefile\nREADME.md\nci_cd/\ncodecov.yaml\ncookbook/\ndb_scripts/\ndeploy/\ndocker/\ndocker-compose.yml\ndocs/\nenterprise/\nindex.yaml\nlitellm/\nlitellm-js/\nlitellm-proxy-extras/\nmcp_servers.json\nmodel_prices_and_context_window.json\npackage-lock.json\npackage.json\npoetry.lock\nprometheus.yml\nproxy_server_config.yaml\npyproject.toml\npyrightconfig.json\nrender.yaml\nrequirements.txt\nruff.toml\nschema.prisma\nscripts/\nsecurity.md\ntest_bulk_update_all_users.py\ntest_profile_mock_response.py.lprof\ntests/\nui/",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2599,
+        "completion_tokens": 61,
+        "cached_tokens": 0,
+        "cost_usd": 0.0007412499999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 37,
+          "pi_total_tokens": 2660
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "56fe95b6",
+        "pi_parent_id": "bf0f5137",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Owwda9CBOvuCkdUPifvC-Qc",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T08:56:28.878Z",
+      "source": "agent",
+      "model_name": "route/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15130881378642080852",
+          "function_name": "read",
+          "arguments": {
+            "limit": 50,
+            "path": "testbed/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py",
+            "offset": 1650
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15130881378642080852",
+            "content": "status_code=response.status_code,\n            message=str(response.read()),\n            headers=response.headers,\n        )\n\n    completion_stream = ModelResponseIterator(\n        streaming_response=response.iter_lines(),\n        sync_stream=True,\n        logging_obj=logging_obj,\n    )\n\n    # LOGGING\n    logging_obj.post_call(\n        input=messages,\n        api_key=\"\",\n        original_response=\"first stream response received\",\n        additional_args={\"complete_input_dict\": data},\n    )\n\n    return completion_stream\n\n\nclass VertexLLM(VertexBase):\n    def __init__(self) -> None:\n        super().__init__()\n\n    async def async_streaming(\n        self,\n        model: str,\n        custom_llm_provider: Literal[\n            \"vertex_ai\", \"vertex_ai_beta\", \"gemini\"\n        ],  # if it's vertex_ai or gemini (google ai studio)\n        messages: list,\n        model_response: ModelResponse,\n        print_verbose: Callable,\n        data: dict,\n        timeout: Optional[Union[float, httpx.Timeout]],\n        encoding,\n        logging_obj,\n        stream,\n        optional_params: dict,\n        litellm_params: dict,\n        logger_fn=None,\n        api_base: Optional[str] = None,\n        client: Optional[AsyncHTTPHandler] = None,\n        vertex_project: Optional[str] = None,\n        vertex_location: Optional[str] = None,\n        vertex_credentials: Optional[VERTEX_CREDENTIALS_TYPES] = None,\n        gemini_api_key: Optional[str] = None,\n        extra_headers: Optional[dict] = None,\n\n[543 more lines in file. Use offset=1700 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2874,
+        "completion_tokens": 243,
+        "cached_tokens": 0,
+        "cost_usd": 0.001083,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 187,
+          "pi_total_tokens": 3117
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6de77d53",
+        "pi_parent_id": "b85af499",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "PAwda7vYIsqDkdUPt52yqQs",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T08:56:29.060Z",
+      "source": "agent",
+      "model_name": "route/auto",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "c1312313",
+        "pi_parent_id": "af0330e9",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 7725,
+    "total_completion_tokens": 501,
+    "total_cached_tokens": 0,
+    "total_cost_usd": 0.0026827500000000002,
+    "total_steps": 5,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 400,
+      "pi_total_tokens": 8226
+    }
+  }
+}

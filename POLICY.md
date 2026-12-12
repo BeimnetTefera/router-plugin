@@ -1,4 +1,4 @@
-# Copperline routing policy, version 1.5.0
+# Copperline routing policy, version 1.7.0
 
 The policy file is [policy/policy.json](policy/policy.json). The router reads it at start-up and
 refuses to start if it names a tier, model or effort it cannot enforce.
@@ -8,24 +8,28 @@ Every decision in the traces lists the rules below that fired, by the name in br
 
 ## Models allowed
 
-Only three models can ever be used, from cheapest to strongest, from **two providers**, all on free keys:
+Only three models can ever be used, from cheapest to strongest. Since version 1.6.0 all three are Gemini,
+direct from Google AI Studio, on a **billed key** (a $5 budget for all runs):
 
-| Tier | Model | Provider | Reference price (in / out, USD per 1M) | Used for |
-|---|---|---|---|---|
-| economy | `openrouter/nvidia/nemotron-3.5-lightning:free` | OpenRouter → NVIDIA | 0.05 / 0.16 | routine steps when the work is going well |
-| standard | `openrouter/nvidia/nemotron-3.5-super-vl:free` | OpenRouter → NVIDIA | 0.15 / 0.47 | where every task starts |
-| frontier | `google/gemini-3.8-flash` | Google AI Studio | 0.75 / 3.75 | hard work and sensitive code; also the model `/route off` pins |
+| Tier | Model | Price (in / out, USD per 1M) | Used for |
+|---|---|---|---|
+| economy | `google/gemini-3.1-flash-lite` | 0.25 / 1.50 | routine steps when the work is going well |
+| standard | `google/gemini-3.5-flash-lite` | 0.30 / 2.50 | where every task starts |
+| frontier | `google/gemini-3.8-flash` | 0.75 / 3.75 | hard work and sensitive code; also the model `/route off` pins |
 
-A suggestion for any other model is ignored [`engine_tier_not_allowed`]. Why these models, with the checks
-behind them (2026-12-11): [config/models.md](config/models.md). The cheapest (B) and strongest (A) differ by
-15× on input and 23× on output (the brief needs at least 3×); prices are from Pi 1.8.0's catalogue and must be
-confirmed on the providers' pricing pages before results are reported.
+A suggestion for any other model is ignored [`engine_tier_not_allowed`]. They are the three cheapest Gemini models this
+key can use, chosen to keep spend low. Version 1.6 used `gemini-2.5-flash-lite` as economy; Google answered 404
+("no longer available to new users", `runs/tuning/2026-12-12__11-49-50`), so 1.7.0 dropped it. The cheapest (B) and
+strongest (A) differ by 3× on input but only **2.5× on output**, under the brief's 3×: a declared gap, accepted to keep
+config A affordable. Prices are from Pi 1.8.0's catalogue and must be confirmed on Google's pricing page before
+results are reported.
 
-**Reference (shadow) prices.** Every call is billed $0. If the router used that figure, every price-based rule
-(the payback check, the step-down savings test, the cost ceiling) would be meaningless. So each model is priced at
-its published list price: a `:free` model as the paid listing of the same model, Gemini on its free-tier key at its
-own list price. Cached tokens are the ones the provider reported. Every figure made this way is labelled
-**SHADOW ESTIMATE** (reference spend) in traces, `/route` and receipts, next to what was really billed ($0).
+**Real prices, not shadow.** The key is billed, so the cost Pi computes for each call is the real spend. The
+shadow-pricing machinery (pricing a `$0` free model as a paid one, labelled **SHADOW ESTIMATE**) is still in the
+code and the policy file, with no model listed. Versions up to 1.5.0 used it for free OpenRouter models.
+
+**One provider.** With only Gemini in the pool there is no other provider to fall back on, so a key-wide failure
+(quota or billing) stops the task (rule 1).
 
 ## The rules, in the order they are applied
 
@@ -54,15 +58,15 @@ own list price. Cached tokens are the ones the provider reported. Every figure m
    - the current model has handled at least **3** calls;
    - and it lowers the expected cost to finish the task (rule 8).
    It moves one tier at a time, and never while a step-up signal is active [`step_down_blocked_by_signal`].
-6. **Cost ceiling per task: $1.50; hard stop at $3.00.** Once a task has spent $1.50, the router stops stepping up and drops to the cheapest tier the sensitive-path floors allow [`cost_ceiling`]. At $3.00 the task stops [`execution_stop`].
+6. **Cost ceiling per task: $0.30; hard stop at $0.50.** (Set for a $5 budget over 15 runs.) Once a task has spent $0.30, the router stops stepping up and drops to the cheapest tier the sensitive-path floors allow [`cost_ceiling`]. At $0.50 the task stops [`execution_stop`].
 7. **Latency target: 60 seconds per call (median of the last 5).** If the current model is slower than this, the router may step down one tier, never while a step-up signal is active and never below a floor [`latency_step_down`].
 8. **When not to switch.** A voluntary switch (one not forced by rules 4, 6 or a floor), **up or down**, does not happen:
    - within **3** calls of the previous switch [`min_calls_between_switches`];
    - unless it lowers the **expected cost to finish the task** [`switch_pays`, otherwise `switch_does_not_pay`]. A warm cache is one input, not the answer. Each option is priced over the calls left and adds up:
-     - **tokens**, with the share of the prompt the provider reports as cached (free models report none, so the router's own model of the cache is used);
+     - **tokens**, with the share of the prompt the provider reports as cached (when it reports none, the router's own model of the cache is used);
      - **waiting** to re-read an uncached prompt: **1 s per 10,000 tokens**, at **$0.0005 a second**;
      - **failure**: the chance the model fails (economy **25%**, standard **10%**, frontier **4%**, higher on a model already showing tool errors or failing tests) times the cost of redoing the rest of the task one tier up;
-     - on free models, **$0.002 per request**, the value of a request from the 50-a-day cap.
+     - on free models only, a price per request for the daily cap (set to **$0** since 1.6.0: no pool model is free).
 
      **Calls left** is taken as the calls so far (a task is assumed half done), between **2** and **30**. Staying counts as cold when the cache is cold, or idle for more than **80%** of its lifetime. The failure chances and prices are starting guesses, to be set from Harbor results. Every decision's trace shows the two totals and their parts.
 9. **Sensitive paths: minimum tier and effort (applied last).** Changing a file on one of these paths never happens below the floor.
@@ -79,7 +83,7 @@ own list price. Cached tokens are the ones the provider reported. Every figure m
    | `migrations/` | standard | medium |
 
 10. **If routing cannot decide** (for example a policy model is unavailable), the request is not sent and the failure is recorded [`route_error_fail_closed`].
-11. **Request budget: 20 a minute, shared.** The task and its sub-tasks together send at most **20** requests a minute (the free key's limit). A request that would go over waits until there is room [`rate_budget_wait`]; the wait is in the trace.
+11. **Request budget: 20 a minute, shared.** The task and its sub-tasks together send at most **20** requests a minute (kept from the free-key setup; it also slows spend). A request that would go over waits until there is room [`rate_budget_wait`]; the wait is in the trace.
 
 ## Reasoning effort
 

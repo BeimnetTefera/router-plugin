@@ -1,22 +1,18 @@
 {
-  "version": "1.5.0",
+  "version": "1.7.0",
   "about": "Copperline model-routing policy. The decision engine only suggests a model; this file decides. POLICY.md explains every rule in plain words.",
 
   "models": {
-    "about": "The only models the router may use, cheapest first. Anything else is refused. Two providers, all on free keys ($0 actually billed): NVIDIA Nemotron through OpenRouter (economy, standard) and Gemini direct from Google AI Studio (frontier). Chosen from the checks in config/models.md (2026-12-11).",
-    "economy": "openrouter/nvidia/nemotron-3.5-lightning:free",
-    "standard": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+    "about": "The only models the router may use, cheapest first. Anything else is refused. One provider: Gemini direct from Google AI Studio, on a billed key (real spend, not shadow). The three cheapest Gemini models this key can use, one price step apart, the strongest on top (2026-12-12; gemini-2.5-flash-lite was dropped: 404, retired for new users).",
+    "economy": "google/gemini-3.1-flash-lite",
+    "standard": "google/gemini-3.5-flash-lite",
     "frontier": "google/gemini-3.8-flash"
   },
   "tierOrder": ["economy", "standard", "frontier"],
 
   "shadowPricing": {
-    "about": "Every pool model runs on a free key and bills $0, so price-based rules (and the reported reference spend) use published list prices instead: a :free model is priced as the paid listing of the same model, and a model on a free-tier key at its own list price (priceAs equal to itself). Cached tokens are the ones the provider reported. Traces and receipts label these figures SHADOW (reference) estimates and show the $0 actually billed next to them.",
-    "models": {
-      "openrouter/nvidia/nemotron-3.5-lightning:free": { "priceAs": "openrouter/nvidia/nemotron-3.5-lightning" },
-      "openrouter/nvidia/nemotron-3.5-super-vl:free": { "priceAs": "openrouter/nvidia/nemotron-3.5-super-vl" },
-      "google/gemini-3.8-flash": { "priceAs": "google/gemini-3.8-flash" }
-    }
+    "about": "Empty since 1.6.0: every pool model runs on a billed key, so the cost Pi computes from its catalogue is the real spend. A model goes here (priceAs: the paid model whose list price it takes) only if it runs on a free key, billed $0; its figures are then labelled SHADOW estimates.",
+    "models": {}
   },
 
   "start": {
@@ -35,7 +31,7 @@
 
   "costCeilingPerTaskUsd": {
     "about": "Once a task has spent this much, the router stops stepping up and drops to the cheapest tier the floors allow.",
-    "value": 1.5
+    "value": 0.3
   },
 
   "latencyTarget": {
@@ -85,7 +81,7 @@
     "callsLeft": { "min": 2, "max": 30 },
     "usdPerWaitSecond": 0.0005,
     "coldSecondsPer10kTokens": 1.0,
-    "freeRequestUsd": 0.002,
+    "freeRequestUsd": 0,
     "nearlyColdAt": 0.8
   },
 
@@ -102,7 +98,7 @@
     "cooldownSeconds": 120,
     "requestsPerMinute": 20,
     "maxCallsPerSubtask": 25,
-    "hardStopUsd": 3.0
+    "hardStopUsd": 0.5
   },
 
   "compactionSummaryTier": "standard"

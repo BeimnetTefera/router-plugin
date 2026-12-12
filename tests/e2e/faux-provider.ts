@@ -16,6 +16,10 @@ const MODELS = [
   { id: "nvidia/nemotron-3.5-lightning", name: "faux lightning", reasoning: true, input: ["text"] as ("text" | "image")[], cost: { input: 0.05, output: 0.16, cacheRead: 0.01, cacheWrite: 0 }, contextWindow: 1_000_000, maxTokens: 32_000 },
   { id: "nvidia/nemotron-3.5-super-vl", name: "faux super-vl", reasoning: true, input: ["text"] as ("text" | "image")[], cost: { input: 0.15, output: 0.47, cacheRead: 0.02, cacheWrite: 0 }, contextWindow: 1_000_000, maxTokens: 32_000 },
   { id: "gemini-3.8-flash", name: "faux gemini flash", reasoning: true, input: ["text"] as ("text" | "image")[], cost: { input: 0.75, output: 3.75, cacheRead: 0.075, cacheWrite: 0 }, contextWindow: 1_000_000, maxTokens: 32_000 },
+  // Policy 1.6.0: three Gemini models on a billed key, Pi catalogue prices.
+  { id: "gemini-2.5-flash-lite", name: "faux gemini 2.5 flash-lite", reasoning: true, input: ["text"] as ("text" | "image")[], cost: { input: 0.1, output: 0.4, cacheRead: 0.01, cacheWrite: 0 }, contextWindow: 1_000_000, maxTokens: 32_000 },
+  { id: "gemini-3.1-flash-lite", name: "faux gemini 3.1 flash-lite", reasoning: true, input: ["text"] as ("text" | "image")[], cost: { input: 0.25, output: 1.5, cacheRead: 0.025, cacheWrite: 0 }, contextWindow: 1_000_000, maxTokens: 32_000 },
+  { id: "gemini-3.5-flash-lite", name: "faux gemini 3.5 flash-lite", reasoning: true, input: ["text"] as ("text" | "image")[], cost: { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0 }, contextWindow: 1_000_000, maxTokens: 32_000 },
 ];
 
 export default function (pi: ExtensionAPI) {

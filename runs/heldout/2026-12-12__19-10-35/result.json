@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "8ca40835-1eed-433f-8a7b-c003c4ccf12e",
+    "started_at": "2026-12-12T19:10:54.044742",
+    "updated_at": "2026-12-12T19:23:14.003080",
+    "finished_at": "2026-12-12T19:23:14.003080",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__google/gemini-3.8-flash__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "pyinfra-dev__pyinfra-1679_interf__Axx6A4m"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1239400,
+        "n_cache_tokens": 1097864,
+        "n_output_tokens": 51696,
+        "cost_usd": 0.3823518
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "723d3709-fcb4-43d0-b60c-fb8fc0351d5d",
+    "started_at": "2026-12-12T16:06:22.580947",
+    "updated_at": "2026-12-12T16:19:35.206234",
+    "finished_at": "2026-12-12T16:19:35.206234",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__route/auto__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "pyinfra-dev__pyinfra-1679_interf__YZWPgeZ"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1158544,
+        "n_cache_tokens": 958202,
+        "n_output_tokens": 63934,
+        "cost_usd": 0.34246254
+    }
+}

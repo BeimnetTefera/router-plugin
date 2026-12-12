@@ -1,0 +1,38 @@
+{
+  "sessionId": "01a26aaf-d483-71cf-8826-d1426361a9d3",
+  "taskId": null,
+  "calls": 41,
+  "switches": 8,
+  "modelMix": {
+    "google/gemini-3.5-flash-lite": {
+      "calls": 10,
+      "costUsd": 0.05393824999999999
+    },
+    "google/gemini-3.1-flash-lite": {
+      "calls": 9,
+      "costUsd": 0.02933405
+    },
+    "google/gemini-3.8-flash": {
+      "calls": 22,
+      "costUsd": 0.223615725
+    }
+  },
+  "costUsd": 0.3068880249999999,
+  "costIsProviderBilled": false,
+  "costSplitUsd": {
+    "cachedInput": 0.088280475,
+    "uncachedInput": 0.1397558,
+    "output": 0.07885175000000001
+  },
+  "cacheHitRate": 0.8130042824327912,
+  "tokens": {
+    "input": 324000,
+    "cacheRead": 1408660,
+    "cacheWrite": 0,
+    "output": 22800
+  },
+  "estimatedPinnedCostUsd": 0.27619679999999996,
+  "pinnedModel": "google/gemini-3.8-flash",
+  "shadow": null,
+  "outcome": "aborted"
+}

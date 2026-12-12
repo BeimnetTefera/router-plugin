@@ -35,7 +35,7 @@ test("a sub-task spec naming a protected path still sets the floor (children run
 });
 
 test("floors still hold when the cost ceiling forces the cheapest tier", async () => {
-  const d = await run(rulesEngine, { s: { pathsWritten: ["auth/x.py"] }, st: { spentUsd: 2 } });
+  const d = await run(rulesEngine, { s: { pathsWritten: ["auth/x.py"] }, st: { spentUsd: (policy.costCeilingPerTaskUsd.value + policy.execution!.hardStopUsd) / 2 } });
   assert.ok(d.rules.includes("cost_ceiling"));
   assert.equal(d.tier, "frontier");
 });

@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "c8b5f2d5-07a6-4599-84af-5fe28c3588a6",
+    "started_at": "2026-12-12T15:37:03.626935",
+    "updated_at": "2026-12-12T15:42:30.471909",
+    "finished_at": "2026-12-12T15:42:30.471909",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__route/auto__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "nesquena__hermes-webui-330_inter__D6cBkb5"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1089840,
+        "n_cache_tokens": 899758,
+        "n_output_tokens": 8945,
+        "cost_usd": 0.115125905
+    }
+}

@@ -1,4 +1,4 @@
-"""Harbor agent: stock Pi plus our routing plugin (config "Best").
+"""Harbor agents: StockPi (configs A and B, install retried) and RoutedPi (stock Pi plus our routing plugin, config "Best").
 
 Harbor 0.28.0's Pi adapter only passes --extension for its own MCP and
 max-turns helpers, so this subclass:
@@ -25,7 +25,32 @@ REMOTE = "/tmp/route"
 EXTENSION_ENTRY = f"{REMOTE}/extension/index.ts"
 
 
-class RoutedPi(Pi):
+INSTALL_ATTEMPTS = 3
+
+
+class StockPi(Pi):
+    """Harbor's own Pi agent, unchanged, except that installing it is retried.
+
+    Harbor installs Node with nvm, which git-clones from GitHub inside the task container; on our
+    connection that clone was cut off mid-transfer three times on 2026-12-12 ("RPC failed",
+    "early EOF"), failing the trial before any model call. Configurations A and B use this class
+    (`-a harbor_agent.routed_pi:StockPi`): same agent, no plugin.
+    """
+
+    @override
+    async def install(self, environment: BaseEnvironment) -> None:
+        for attempt in range(1, INSTALL_ATTEMPTS + 1):
+            try:
+                await super().install(environment)
+                return
+            except Exception:
+                if attempt == INSTALL_ATTEMPTS:
+                    raise
+                # A half-cloned ~/.nvm makes the next nvm install fail too: remove it first.
+                await self.exec_as_agent(environment, command='rm -rf "$HOME/.nvm"')
+
+
+class RoutedPi(StockPi):
     @override
     async def install(self, environment: BaseEnvironment) -> None:
         await super().install(environment)

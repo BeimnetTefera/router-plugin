@@ -1,6 +1,40 @@
 # Model pool
 
-All models are reached through OpenRouter (one key, `OPENROUTER_API_KEY`). The key is on OpenRouter's
+## Current: policy 1.7.0 (2026-12-12), Gemini only, billed key
+
+`gemini-2.5-flash-lite` answered 404 "no longer available to new users" (`runs/tuning/2026-12-12__11-49-50`),
+so the pool moved up one step. `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite` answered on this key in
+Harbor runs the same day; `gemini-3.8-flash` answered on 2026-12-11 (model-check, bake-off).
+
+| Tier | Pi model id | In | Out | Cache read |
+|---|---|---|---|---|
+| economy (B) | `google/gemini-3.1-flash-lite` | 0.25 | 1.50 | 0.025 |
+| standard | `google/gemini-3.5-flash-lite` | 0.30 | 2.50 | 0.03 |
+| frontier (A) | `google/gemini-3.8-flash` | 0.75 | 3.75 | 0.075 |
+
+A : B = 3× on input, 2.5× on output (brief: ≥ 3×; output gap declared). Budget: $5 for all runs.
+
+## Superseded: policy 1.6.0 (2026-12-12)
+
+OpenRouter dropped: its free tier (50 requests a day) could not cover A, B and Best on the held-out tasks.
+All three tiers are Gemini, direct from Google AI Studio (`GEMINI_API_KEY`, billed, $10 budget), the three
+cheapest Gemini models in Pi 1.8.0's catalogue (USD per 1M tokens; confirm on Google's pricing page):
+
+| Tier | Pi model id | In | Out | Cache read |
+|---|---|---|---|---|
+| economy (B) | `google/gemini-2.5-flash-lite` | 0.10 | 0.40 | 0.01 |
+| standard | `google/gemini-3.1-flash-lite` | 0.25 | 1.50 | 0.025 |
+| frontier (A) | `google/gemini-3.5-flash-lite` | 0.30 | 2.50 | 0.03 |
+
+A : B = 3× on input, 6.25× on output (brief: ≥ 3×). One provider only, so the tutors' "A and B from two
+providers" rule is not met, and a key-wide failure has no other provider to fall back on. Not yet checked
+live with `scripts/model-check.sh`.
+
+Everything below is the history up to policy 1.5.0.
+
+---
+
+All models were reached through OpenRouter (one key, `OPENROUTER_API_KEY`). The key is on OpenRouter's
 free tier: 50 requests a day to `:free` models, no paid calls.
 
 ## In use: free models, shadow-priced (policy 1.1.0)

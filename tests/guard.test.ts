@@ -49,10 +49,12 @@ test("a retry after any other failure still stays on the same model (cache kept)
 });
 
 test("a key out moves the request to the other provider (its own models already cooling)", async () => {
+  // Policy 1.6.0 is Gemini only, so the mechanism is tested on a two-provider pool (the 1.5.0 shape):
   // OpenRouter's daily cap hit on standard: the extension cools every OpenRouter model, so only Gemini is left.
-  const d = await retry({ failure: { kind: "key_limit", tier: "standard" }, st: { currentTier: "standard", coolingTiers: ["economy", "standard"] } });
+  const twoProviders = validatePolicy({ ...policy, models: { ...policy.models, economy: "openrouter/nvidia/nemotron-3.5-lightning", standard: "openrouter/nvidia/nemotron-3.5-super-vl" } });
+  const d = await decide(twoProviders, rulesEngine, { reason: "retry", signals: signals(), state: state({ currentTier: "standard", coolingTiers: ["economy", "standard"] }), taskText: "fix the bug", failure: { kind: "key_limit", tier: "standard" } }, catalog);
   assert.equal(d.tier, "frontier");
-  assert.notEqual(policy.models[d.tier].split("/")[0], policy.models.standard.split("/")[0], "another provider");
+  assert.notEqual(twoProviders.models[d.tier].split("/")[0], twoProviders.models.standard.split("/")[0], "another provider");
   assert.ok(d.rules.includes("retry_other_provider"));
 });
 
@@ -88,11 +90,11 @@ test("alternativeTier: nearest, up before down, above the floor, skipping what i
 
 test("hard stop: at hardStopUsd the task stops instead of spending more", async () => {
   await assert.rejects(
-    decide(policy, rulesEngine, { reason: "continuation", signals: signals(), state: state({ spentUsd: 3.2 }), taskText: "fix" }, catalog),
+    decide(policy, rulesEngine, { reason: "continuation", signals: signals(), state: state({ spentUsd: policy.execution!.hardStopUsd + 0.2 }), taskText: "fix" }, catalog),
     (e: unknown) => e instanceof StopTask && /out of budget/.test((e as Error).message),
   );
   // Between the ceiling and the hard stop: still runs, on the cheapest tier.
-  const d = await decide(policy, rulesEngine, { reason: "continuation", signals: signals(), state: state({ spentUsd: 2 }), taskText: "fix" }, catalog);
+  const d = await decide(policy, rulesEngine, { reason: "continuation", signals: signals(), state: state({ spentUsd: (policy.costCeilingPerTaskUsd.value + policy.execution!.hardStopUsd) / 2 }), taskText: "fix" }, catalog);
   assert.ok(d.rules.includes("cost_ceiling"));
 });
 
@@ -117,7 +119,7 @@ test("policy: a bad execution section is refused at start-up", () => {
   const bad = (x: any) => () => validatePolicy({ ...structuredClone(policy), execution: { ...policy.execution!, ...x } });
   assert.throws(bad({ onModelBusy: "maybe" }));
   assert.throws(bad({ maxCallsPerSubtask: 0 }));
-  assert.throws(bad({ hardStopUsd: 1 }), /hardStopUsd/);
+  assert.throws(bad({ hardStopUsd: policy.costCeilingPerTaskUsd.value / 2 }), /hardStopUsd/);
 });
 
 test("a sub-task is stopped past its call limit, and every call is counted as it happens", async () => {

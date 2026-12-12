@@ -13,6 +13,10 @@ const PRICES: Record<string, TierModel> = {
   "openrouter/nvidia/nemotron-3.5-lightning": { tier: "", ref: "openrouter/nvidia/nemotron-3.5-lightning", price: { input: 0.05, output: 0.16, cacheRead: 0.01, cacheWrite: 0 }, writePremium: false, cacheTtlSeconds: 300 },
   "openrouter/nvidia/nemotron-3.5-super-vl": { tier: "", ref: "openrouter/nvidia/nemotron-3.5-super-vl", price: { input: 0.15, output: 0.47, cacheRead: 0.02, cacheWrite: 0 }, writePremium: false, cacheTtlSeconds: 300 },
   "google/gemini-3.8-flash": { tier: "", ref: "google/gemini-3.8-flash", price: { input: 0.75, output: 3.75, cacheRead: 0.075, cacheWrite: 0 }, writePremium: false, cacheTtlSeconds: 300 },
+  // The policy 1.6.0 pool: three cheapest Gemini models, billed key (Pi 1.8.0 catalogue, read 2026-12-12).
+  "google/gemini-2.5-flash-lite": { tier: "", ref: "google/gemini-2.5-flash-lite", price: { input: 0.1, output: 0.4, cacheRead: 0.01, cacheWrite: 0 }, writePremium: false, cacheTtlSeconds: 300 },
+  "google/gemini-3.1-flash-lite": { tier: "", ref: "google/gemini-3.1-flash-lite", price: { input: 0.25, output: 1.5, cacheRead: 0.025, cacheWrite: 0 }, writePremium: false, cacheTtlSeconds: 300 },
+  "google/gemini-3.5-flash-lite": { tier: "", ref: "google/gemini-3.5-flash-lite", price: { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0 }, writePremium: false, cacheTtlSeconds: 300 },
 };
 /** Same lookup as the extension: a shadow-priced (free) model takes its stand-in's price and cache facts. */
 export const catalog = (ref: string): TierModel | null => {
